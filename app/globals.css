@@ -2049,8 +2049,56 @@ h1 span {
   cursor: pointer;
   font-weight: 600;
 }
-.advanced-settings[open] summary:first-child {
-  margin-bottom: 16px;
+.advanced-settings > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  list-style: none;
+}
+.advanced-settings > summary::-webkit-details-marker {
+  display: none;
+}
+.advanced-settings > .wallpaper-controls {
+  padding: 12px 0 0;
+  border: 0;
+}
+.advanced-settings .weekend-row {
+  margin: 0;
+}
+.label-options-details > summary {
+  margin: 0;
+  padding-block: 12px;
+  min-height: 52px;
+}
+.advanced-settings > summary svg {
+  transition: transform 180ms ease;
+}
+.advanced-settings[open] > summary svg {
+  transform: rotate(180deg);
+}
+@supports selector(details::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 200ms ease,
+        opacity 180ms ease,
+        content-visibility 200ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details > summary svg {
+    transition: none !important;
+  }
 }
 .save-status[data-save="saved"] {
   color: #16724f;

@@ -12,7 +12,7 @@ import {
   ArrowLeft,
   Check,
   Sparkles,
-  Calendar,
+  ChevronDown,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { ClassEntry, WallpaperSettings, DeviceId } from "@/lib/schema";
@@ -199,29 +199,28 @@ export function StyleStep({
         </div>
 
         <details open className="advanced-settings">
-          <summary>Schedule details and labels</summary>
+          <summary>
+            Schedule details and labels{" "}
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
           <WallpaperDetailsControls
             classes={classes}
             settings={settings}
             onChange={onUpdateSettings}
           />
 
-          {/* Weekend visibility */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-stone-200 flex items-center justify-between">
-              <div className="space-y-0.5">
-                <div className="text-xs font-semibold text-stone-800 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-blue-700" />
-                  <span>Weekend Columns</span>
-                </div>
-                <p className="text-xs text-stone-500">
-                  {settings.showWeekend === "auto"
-                    ? "Auto (shown if weekend class exists)"
-                    : settings.showWeekend === "always"
-                      ? "Always (Mon–Sun)"
-                      : "Never (Mon–Fri)"}
-                </p>
-              </div>
+          <label className="detail-control-row weekend-row">
+            <span>
+              Weekend columns
+              <small>
+                {settings.showWeekend === "auto"
+                  ? "Show when you have a weekend class"
+                  : settings.showWeekend === "always"
+                    ? "Show Monday through Sunday"
+                    : "Show weekdays only"}
+              </small>
+            </span>
+            <span className="detail-select">
               <select
                 aria-label="Weekend columns"
                 value={settings.showWeekend}
@@ -231,14 +230,14 @@ export function StyleStep({
                     showWeekend: e.target.value as "auto" | "always" | "never",
                   })
                 }
-                className="px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-blue-700"
               >
                 <option value="auto">Auto</option>
                 <option value="never">Mon–Fri</option>
                 <option value="always">Mon–Sun</option>
               </select>
-            </div>
-          </div>
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          </label>
         </details>
         {/* 4. Subject Color Customization (12 curated colors) */}
         <div className="space-y-3">
