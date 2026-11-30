@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -44,6 +44,16 @@ export function ReviewStep({
   onBack,
   onContinue,
 }: ReviewStepProps) {
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [showScrollbar, setShowScrollbar] = useState(false);
+  useEffect(() => () => clearTimeout(scrollTimer.current), []);
+  const revealScrollbar = () => {
+    clearTimeout(scrollTimer.current);
+    setShowScrollbar(true);
+    scrollTimer.current = setTimeout(() => setShowScrollbar(false), 850);
+  };
   const [editingEntry, setEditingEntry] = useState<ClassEntry | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDayFilter, setSelectedDayFilter] = useState<Day | "All">(
@@ -224,7 +234,13 @@ export function ReviewStep({
       )}
 
       {/* Day Filter Pills */}
-      <div className="filter-pills flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+      <div
+        className="filter-pills flex items-center gap-1.5 overflow-x-auto text-xs"
+        data-scrolling={showScrollbar}
+        onScroll={revealScrollbar}
+        onPointerEnter={revealScrollbar}
+        onFocusCapture={revealScrollbar}
+      >
         <button
           aria-pressed={selectedDayFilter === "All"}
           onClick={() => setSelectedDayFilter("All")}

@@ -1046,6 +1046,24 @@ h1 span {
 }
 .filter-pills {
   gap: 6px;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 220ms ease;
+}
+.filter-pills[data-scrolling="true"] {
+  scrollbar-color: color-mix(in srgb, var(--muted) 44%, transparent) transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-pills {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .filter-pills,
+  .filter-pills[data-scrolling="true"] {
+    scrollbar-color: auto;
+  }
 }
 .filter-pills button {
   padding-inline: 16px;
