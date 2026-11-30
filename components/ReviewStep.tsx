@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import React, { useState } from "react";
 import {
@@ -105,7 +106,8 @@ export function ReviewStep({
           </p>
         </div>
 
-        <button
+        <Button
+          variant="default"
           type="button"
           onClick={() => {
             setEditingEntry(null);
@@ -115,7 +117,7 @@ export function ReviewStep({
         >
           <Plus className="w-4 h-4" />
           <span>Add Class</span>
-        </button>
+        </Button>
       </div>
 
       {deletedEntries.length > 0 && (
@@ -126,7 +128,8 @@ export function ReviewStep({
           <span>
             Deleted {deletedEntries[deletedEntries.length - 1].subject}.
           </span>
-          <button
+          <Button
+            variant="outline"
             type="button"
             className="button secondary"
             onClick={() => {
@@ -138,7 +141,7 @@ export function ReviewStep({
             }}
           >
             Undo
-          </button>
+          </Button>
         </div>
       )}
 
@@ -164,13 +167,21 @@ export function ReviewStep({
           {classes.length > 0 && <p>Your existing schedule has been kept.</p>}
           <div className="flex flex-wrap gap-2 mt-3">
             {onRetry && (
-              <button className="button secondary" onClick={onRetry}>
+              <Button
+                variant="outline"
+                className="button secondary"
+                onClick={onRetry}
+              >
                 Try again
-              </button>
+              </Button>
             )}
-            <button className="button secondary" onClick={onBack}>
+            <Button
+              variant="outline"
+              className="button secondary"
+              onClick={onBack}
+            >
               Choose another image
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -192,9 +203,13 @@ export function ReviewStep({
               {w}
             </p>
           ))}
-          <button className="button secondary mt-3" onClick={onBack}>
+          <Button
+            variant="outline"
+            className="button secondary mt-3"
+            onClick={onBack}
+          >
             Choose another image
-          </button>
+          </Button>
         </div>
       )}
 
@@ -362,20 +377,26 @@ export function ReviewStep({
 
       {/* Nav Actions */}
       <div className="step-actions">
-        <button type="button" onClick={onBack} className="button secondary">
+        <Button
+          variant="outline"
+          type="button"
+          onClick={onBack}
+          className="button secondary"
+        >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="default"
           type="button"
           disabled={classes.length === 0}
           onClick={onContinue}
           className="button primary"
         >
-          <span>Continue to Style</span>
+          <span>Customize wallpaper</span>
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Modal dialog */}

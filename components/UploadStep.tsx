@@ -1,4 +1,6 @@
 "use client";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
 import {
   Upload,
@@ -41,14 +43,18 @@ export function UploadStep({
   }
   return (
     <div className="upload-layout">
-      <section className="upload-content">
+      <Card className="upload-content">
         {onKeepEditing ? (
           <>
             <div className="upload-return">
               <p>Your current schedule is still here.</p>
-              <button className="button secondary" onClick={onKeepEditing}>
+              <Button
+                variant="outline"
+                className="button secondary"
+                onClick={onKeepEditing}
+              >
                 <ArrowLeft size={17} /> Back to review
-              </button>
+              </Button>
             </div>
             <h1 className="upload-update-title">Update your timetable.</h1>
             <p className="hero-description">
@@ -58,14 +64,10 @@ export function UploadStep({
           </>
         ) : (
           <>
-            <span className="hero-kicker">YOUR WEEK, ON YOUR LOCK SCREEN</span>
-            <h1>
-              Your week.
-              <br />
-              <span>One glance.</span>
-            </h1>
+            <h1>Turn your timetable into a wallpaper</h1>
             <p className="hero-description">
-              From a busy timetable to a beautifully simple wallpaper.
+              Upload a timetable image, check your classes, then personalize
+              your lock screen.
             </p>
           </>
         )}
@@ -99,14 +101,15 @@ export function UploadStep({
             <ImagePlus size={25} />
           </span>
           <h2>Drop your timetable</h2>
-          <button
+          <Button
+            variant="default"
             className="button primary"
             onClick={() => input.current?.click()}
           >
             <Upload size={17} />
             Upload image
             <ArrowUpRight size={16} />
-          </button>
+          </Button>
           <small>PNG, JPG, WebP & more · up to 20 MB</small>
         </div>
         {error && (
@@ -115,23 +118,30 @@ export function UploadStep({
           </p>
         )}
         <div className="start-options">
-          <button className="button secondary" onClick={onSkipToManual}>
+          <Button
+            variant="outline"
+            className="button secondary"
+            onClick={onSkipToManual}
+          >
             <PenLine size={17} />
             {onKeepEditing ? "Start a blank schedule" : "Add manually"}
-          </button>
+          </Button>
           {!onKeepEditing && (
-            <button className="button secondary" onClick={onUseSampleData}>
+            <Button
+              variant="outline"
+              className="button secondary"
+              onClick={onUseSampleData}
+            >
               <Play size={16} />
               Try a sample
-            </button>
+            </Button>
           )}
         </div>
         <p className="privacy-note">Images are processed by Google Gemini.</p>
-      </section>
+      </Card>
       <aside className="showcase" aria-label="iPhone lock screen preview">
         <div className="showcase-heading">
-          <span>MADE FOR YOUR EVERYDAY</span>
-          <h2>A place for every class.</h2>
+          <h2>{onKeepEditing ? "Your wallpaper" : "Sample wallpaper"}</h2>
         </div>
         <div className="phone-stage">
           <PhonePreview

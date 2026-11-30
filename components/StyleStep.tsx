@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
@@ -61,7 +62,7 @@ export function StyleStep({
       <div className="space-y-8">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-stone-800">
-            Make it yours.
+            Customize your wallpaper
           </h2>
           <p className="text-xs text-stone-500">
             Choose a wallpaper theme, device, and colors.
@@ -72,7 +73,7 @@ export function StyleStep({
         <div className="space-y-3">
           <label className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
             <Palette className="w-3.5 h-3.5 text-blue-700" />
-            <span>Theme Preset</span>
+            <span>Wallpaper appearance</span>
           </label>
 
           <div className="grid grid-cols-2 gap-4">
@@ -197,46 +198,48 @@ export function StyleStep({
           </div>
         </div>
 
-        <WallpaperDetailsControls
-          classes={classes}
-          settings={settings}
-          onChange={onUpdateSettings}
-        />
+        <details open className="advanced-settings">
+          <summary>Schedule details and labels</summary>
+          <WallpaperDetailsControls
+            classes={classes}
+            settings={settings}
+            onChange={onUpdateSettings}
+          />
 
-        {/* Weekend visibility */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 flex items-center justify-between">
-            <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-stone-800 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-blue-700" />
-                <span>Weekend Columns</span>
+          {/* Weekend visibility */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-2xl bg-white border border-stone-200 flex items-center justify-between">
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-stone-800 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-blue-700" />
+                  <span>Weekend Columns</span>
+                </div>
+                <p className="text-xs text-stone-500">
+                  {settings.showWeekend === "auto"
+                    ? "Auto (shown if weekend class exists)"
+                    : settings.showWeekend === "always"
+                      ? "Always (Mon–Sun)"
+                      : "Never (Mon–Fri)"}
+                </p>
               </div>
-              <p className="text-xs text-stone-500">
-                {settings.showWeekend === "auto"
-                  ? "Auto (shown if weekend class exists)"
-                  : settings.showWeekend === "always"
-                    ? "Always (Mon–Sun)"
-                    : "Never (Mon–Fri)"}
-              </p>
+              <select
+                aria-label="Weekend columns"
+                value={settings.showWeekend}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    ...settings,
+                    showWeekend: e.target.value as "auto" | "always" | "never",
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-blue-700"
+              >
+                <option value="auto">Auto</option>
+                <option value="never">Mon–Fri</option>
+                <option value="always">Mon–Sun</option>
+              </select>
             </div>
-            <select
-              aria-label="Weekend columns"
-              value={settings.showWeekend}
-              onChange={(e) =>
-                onUpdateSettings({
-                  ...settings,
-                  showWeekend: e.target.value as "auto" | "always" | "never",
-                })
-              }
-              className="px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-blue-700"
-            >
-              <option value="auto">Auto</option>
-              <option value="never">Mon–Fri</option>
-              <option value="always">Mon–Sun</option>
-            </select>
           </div>
-        </div>
-
+        </details>
         {/* 4. Subject Color Customization (12 curated colors) */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -304,27 +307,38 @@ export function StyleStep({
 
         {/* Nav Actions */}
         <div className="step-actions">
-          <button type="button" onClick={onBack} className="button secondary">
+          <Button
+            variant="outline"
+            type="button"
+            onClick={onBack}
+            className="button secondary"
+          >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
-          </button>
+          </Button>
 
-          <button type="button" onClick={onContinue} className="button primary">
+          <Button
+            variant="default"
+            type="button"
+            onClick={onContinue}
+            className="button primary"
+          >
             <span>Preview Wallpaper</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
       {typeof document !== "undefined" &&
         createPortal(
           <div className="mobile-preview-trigger">
-            <button
+            <Button
+              variant="default"
               className="button primary"
               onClick={() => setPreviewOpen(true)}
               aria-haspopup="dialog"
             >
               View preview
-            </button>
+            </Button>
           </div>,
           document.body,
         )}

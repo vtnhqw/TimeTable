@@ -2032,3 +2032,36 @@ h1 span {
     flex: 1 0 auto;
   }
 }
+
+.upload-content,
+.advanced-settings {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(18px, 3vw, 36px);
+}
+.upload-content h1 {
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.advanced-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.advanced-settings[open] summary:first-child {
+  margin-bottom: 16px;
+}
+.save-status[data-save="saved"] {
+  color: #16724f;
+}
+:root[data-theme="dark"] .save-status[data-save="saved"] {
+  color: #85dfb7;
+}
+.save-status[data-save="unsaved"],
+.save-status[data-save="temporary"] {
+  border-inline-start: 4px solid #cc8a16;
+}
+.step-button.active {
+  box-shadow: inset 0 -3px var(--accent);
+}

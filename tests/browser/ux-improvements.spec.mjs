@@ -50,7 +50,7 @@ test("mobile preview sheet supports keyboard dismissal and larger swatches", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Try a sample", exact: true }).click();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   const trigger = page.getByRole("button", {
     name: "View preview",
     exact: true,

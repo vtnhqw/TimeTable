@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -278,21 +279,26 @@ export function AddClassModal({
 
               {/* Actions */}
               <div className="flex items-center justify-end gap-2 pt-3">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={onClose}
                   className="button secondary"
                 >
                   Cancel
-                </button>
-                <button type="submit" className="button primary">
+                </Button>
+                <Button
+                  variant="default"
+                  type="submit"
+                  className="button primary"
+                >
                   {initialEntry ? (
                     <Save className="w-4 h-4" />
                   ) : (
                     <Plus className="w-4 h-4" />
                   )}
                   <span>{initialEntry ? "Save Changes" : "Add Class"}</span>
-                </button>
+                </Button>
               </div>
             </form>
           </motion.div>

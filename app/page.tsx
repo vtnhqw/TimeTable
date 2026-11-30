@@ -241,6 +241,7 @@ export default function Home() {
         {(restored || saveStatus) && (
           <div
             className={`save-status ${saveStatus === "saved" && !restored ? "save-status-compact" : ""}`}
+            data-save={saveStatus}
             role="status"
           >
             <div>
@@ -267,14 +268,13 @@ export default function Home() {
             )}
           </div>
         )}
-        {currentStep !== "extracting" &&
-          (currentStep !== "upload" || classes.length > 0) && (
-            <StepIndicator
-              currentStep={currentStep}
-              onStepClick={(step) => setCurrentStep(step)}
-              canNavigateTo={canNavigateTo}
-            />
-          )}
+        {currentStep !== "extracting" && (
+          <StepIndicator
+            currentStep={currentStep}
+            onStepClick={(step) => setCurrentStep(step)}
+            canNavigateTo={canNavigateTo}
+          />
+        )}
 
         <div
           className={`workspace ${currentStep === "upload" ? "welcome-workspace" : currentStep === "extracting" ? "scanning-workspace" : "editor-workspace"}`}
@@ -355,7 +355,6 @@ export default function Home() {
 
       <footer className="site-footer">
         <p>Timetable</p>
-        <span>Made for your everyday.</span>
       </footer>
     </div>
   );

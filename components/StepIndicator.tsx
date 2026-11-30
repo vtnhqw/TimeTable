@@ -11,8 +11,8 @@ export type WizardStep =
   "upload" | "extracting" | "review" | "style" | "preview";
 const steps = [
   { id: "upload", label: "Upload", icon: Upload },
-  { id: "review", label: "Review", icon: ListChecks },
-  { id: "style", label: "Style", icon: Palette },
+  { id: "review", label: "Check classes", icon: ListChecks },
+  { id: "style", label: "Customize", icon: Palette },
   { id: "preview", label: "Download", icon: Download },
 ] as const;
 export function StepIndicator({

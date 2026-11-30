@@ -3,7 +3,9 @@ test("customer page hides setup details and remembers dark mode", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Your week/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Turn your timetable/ }),
+  ).toBeVisible();
   await expect(page.getByText("Connect your image reader")).toHaveCount(0);
   await expect(page.getByText(/GEMINI_API_KEY|\.env.local/)).toHaveCount(0);
   await page
@@ -47,9 +49,9 @@ for (const width of [320, 390, 768, 1440])
     await expect(
       page.getByText("Mobile test class", { exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Continue to Style" }).click();
+    await page.getByRole("button", { name: "Customize wallpaper" }).click();
     await expect(
-      page.getByRole("heading", { name: "Make it yours." }),
+      page.getByRole("heading", { name: "Customize your wallpaper" }),
     ).toBeVisible();
     await expect.poll(overflow).toBe(false);
     await page.getByRole("button", { name: "Preview Wallpaper" }).click();
@@ -166,7 +168,7 @@ test("schedule and styles survive closing the original tab", async ({
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try a sample", exact: true }).click();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   await page.getByRole("button", { name: /Light Mode/ }).click();
   const fresh = await context.newPage();
   await page.close();
@@ -174,7 +176,7 @@ test("schedule and styles survive closing the original tab", async ({
   await expect(
     fresh.getByRole("button", { name: "Edit Calculus II", exact: true }),
   ).toBeVisible();
-  await fresh.getByRole("button", { name: "Continue to Style" }).click();
+  await fresh.getByRole("button", { name: "Customize wallpaper" }).click();
   await expect(
     fresh.getByRole("button", { name: /Light Mode/ }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -212,7 +214,7 @@ test("conflicts are flagged and both overlapping classes are visible in the wall
     .getByRole("button", { name: "Back to review", exact: true })
     .click();
   await expect(page.getByText(/2 classes overlap in time/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   const pixels = await page.locator("canvas").evaluate((canvas) => {
     const ctx = canvas.getContext("2d");
     // Sample inside both halves of Monday's 09:00–10:00 block, below its text.
@@ -290,7 +292,7 @@ test("compact wallpaper labels expose complete class details", async ({
   await page
     .getByRole("button", { name: "Back to review", exact: true })
     .click();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   await expect(page.getByText(/shortened in this wallpaper/)).toBeVisible();
   await expect(
     page

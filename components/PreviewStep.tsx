@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
 import {
   Download,
@@ -68,18 +69,20 @@ export function PreviewStep({
     <section className="max-w-5xl mx-auto space-y-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2>Your week, to go.</h2>
+          <h2>Download your wallpaper</h2>
           <p className="text-stone-500">Made for your {device.name}.</p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             className="button secondary"
             aria-pressed={overlay}
             onClick={() => setOverlay(!overlay)}
           >
             {overlay ? <Eye size={16} /> : <EyeOff size={16} />} Clock preview
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             className="button secondary"
             aria-label="Switch wallpaper theme"
             onClick={() => {
@@ -91,7 +94,7 @@ export function PreviewStep({
             }}
           >
             {settings.theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
+          </Button>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
@@ -111,13 +114,14 @@ export function PreviewStep({
               />
             </PhonePreview>
           </div>
-          <button
+          <Button
+            variant="outline"
             className="button secondary w-full"
             aria-haspopup="dialog"
             onClick={() => setFullscreen(true)}
           >
             <Maximize2 size={18} /> View full screen
-          </button>
+          </Button>
         </div>
         <div className="space-y-5">
           <div className="border border-stone-200 rounded-2xl p-6 space-y-5">
@@ -148,7 +152,8 @@ export function PreviewStep({
                 <dd>PNG image</dd>
               </div>
             </dl>
-            <button
+            <Button
+              variant="default"
               className="button primary w-full"
               disabled={busy}
               onClick={download}
@@ -159,7 +164,7 @@ export function PreviewStep({
                 : success
                   ? "Download again"
                   : "Download wallpaper"}
-            </button>
+            </Button>
             <div aria-live="polite">
               {success && (
                 <p className="text-xs text-blue-700">
@@ -194,9 +199,13 @@ export function PreviewStep({
           <p className="text-sm text-stone-500">
             Save to Photos, then set as your lock screen.
           </p>
-          <button className="button secondary w-full" onClick={onBack}>
-            <ArrowLeft size={16} /> Back to style & colors
-          </button>
+          <Button
+            variant="outline"
+            className="button secondary w-full"
+            onClick={onBack}
+          >
+            <ArrowLeft size={16} /> Back to customization
+          </Button>
         </div>
       </div>
       {fullscreen && (

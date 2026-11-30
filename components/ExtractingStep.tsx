@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { useEffect, useState } from "react";
 import { Check, Image as ImageIcon, ArrowLeft } from "lucide-react";
@@ -91,7 +92,8 @@ export function ExtractingStep({
           </li>
         ))}
       </ol>
-      <button
+      <Button
+        variant="outline"
         type="button"
         className="button secondary scan-cancel"
         aria-label="Cancel scanning"
@@ -99,7 +101,7 @@ export function ExtractingStep({
       >
         <ArrowLeft size={15} />
         Cancel scanning
-      </button>
+      </Button>
       <p className="scan-footnote">
         You’ll be able to review every class before saving.
       </p>
