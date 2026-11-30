@@ -960,6 +960,8 @@ h1 span {
   background: var(--accent-soft);
 }
 .stepper {
+  position: relative;
+  isolation: isolate;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -977,10 +979,43 @@ h1 span {
   padding: 8px 12px;
   justify-content: center;
 }
+.step-track {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: -1;
+}
+.step-glass {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 15px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--surface) 65%, var(--accent-soft)),
+    var(--accent-soft)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+    inset 0 1px 0 var(--surface),
+    0 2px 5px #0000000a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-glass {
+    transition:
+      left 430ms cubic-bezier(0.3, 0.7, 0.24, 1),
+      right 360ms cubic-bezier(0.2, 0.84, 0.24, 1);
+  }
+  .step-glass[data-left="true"] {
+    transition:
+      left 360ms cubic-bezier(0.2, 0.84, 0.24, 1),
+      right 430ms cubic-bezier(0.3, 0.7, 0.24, 1);
+  }
+}
+.step-item {
+  min-width: 0;
+}
 .step-button.active {
-  background: var(--accent-soft);
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .step-button.active .step-icon {
   background: var(--accent);
