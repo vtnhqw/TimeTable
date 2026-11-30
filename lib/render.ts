@@ -233,7 +233,7 @@ export function renderWallpaper(
     if (h === 0 || h === totalHours) continue;
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = theme.gridLineColor;
+    ctx.strokeStyle = theme.timeLineColor;
     ctx.lineWidth = Math.max(1.5, width * 0.0015);
     ctx.setLineDash([]);
     ctx.moveTo(sideMargin + timeGutterWidth - colGap / 2, y);
@@ -242,7 +242,7 @@ export function renderWallpaper(
     ctx.restore();
   }
 
-  // 8. Day boundaries use the same solid grid rhythm as hour lines.
+  // Keep day boundaries more prominent than hour guides.
   ctx.save();
   ctx.strokeStyle = theme.gridLineColor;
   ctx.lineWidth = Math.max(1.5, width * 0.0015);
@@ -385,6 +385,18 @@ export function renderWallpaper(
       }
     }
 
+    if (text.complete && !entry.start.endsWith(":00")) {
+      const startLabel = entry.start.replace(/^0/, "");
+      ctx.font = classFont(text.roomFontSize, 500);
+      const timeY = curY + text.fontSize * 0.35;
+      if (
+        timeY + text.roomFontSize * 1.25 <= blockY + blockH - paddingY &&
+        ctx.measureText(startLabel).width <= blockW - paddingX * 2
+      ) {
+        ctx.fillText(startLabel, blockX + paddingX, timeY);
+      }
+    }
+
     ctx.restore();
   });
   return report;
@@ -506,20 +518,14 @@ function fitClassText(
     return { subjectLines, roomLines, fontSize, roomFontSize, complete: true };
   }
   // Keep a stable font size across the timetable; explicit shortening is reported.
+  const subjectCount = Math.min(
+    subjectLines.length,
+    Math.max(0, Math.floor(height / (fontSize * 1.2))),
+  );
+  const remainingHeight = height - subjectCount * fontSize * 1.2 - gap;
   const roomCount = Math.max(
     0,
-    Math.min(
-      2,
-      roomLines.length,
-      Math.floor((height - fontSize * 1.2 - gap) / (roomFontSize * 1.25)),
-    ),
-  );
-  const subjectCount = Math.max(
-    0,
-    Math.floor(
-      (height - (roomCount ? gap : 0) - roomCount * roomFontSize * 1.25) /
-        (fontSize * 1.2),
-    ),
+    Math.floor(remainingHeight / (roomFontSize * 1.25)),
   );
   ctx.font = classFont(fontSize, 600);
   const shortSubject = limitLines(ctx, subjectLines, subjectCount, width);
