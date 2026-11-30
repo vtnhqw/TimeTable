@@ -66,6 +66,7 @@ export const WallpaperSettingsSchema = z.object({
   showCourseCodes: z.boolean().default(false),
   subjectLabelOverrides: z
     .record(
+      z.string(),
       z.object({
         short: z.string().max(40).optional(),
         initials: z.string().max(8).optional(),

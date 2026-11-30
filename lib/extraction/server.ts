@@ -98,7 +98,10 @@ export async function handleExtraction(
   options: { apiKey?: string; model?: string; fetch?: typeof fetch } = {},
 ): Promise<Response> {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (
+    request.headers.get("sec-fetch-site") === "cross-site" ||
+    (origin && origin !== new URL(request.url).origin)
+  )
     return failure("This upload must come from this website.", 403);
   const apiKey = (options.apiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
   if (!apiKey || apiKey === "your_api_key_here")
