@@ -1,0 +1,115 @@
+.panel {
+  width: min(880px, 100%);
+  margin: clamp(16px, 5vh, 60px) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  text-align: left;
+}
+.source {
+  margin: 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--subtle);
+  display: grid;
+  gap: 16px;
+  align-content: center;
+}
+.paper {
+  height: clamp(210px, 38vh, 340px);
+  display: grid;
+  place-items: center;
+}
+.paper img {
+  object-fit: contain;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 3px;
+  box-shadow: 0 3px 14px #0002;
+}
+.caption {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--ink);
+}
+.caption > div {
+  min-width: 0;
+  flex: 1;
+}
+.caption strong,
+.caption div span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.caption div span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.details {
+  padding: clamp(20px, 4vw, 44px);
+  align-self: center;
+}
+.details h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.details > p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.details :global(.scan-activity) {
+  margin: 24px 0 16px;
+}
+.details :global(.scan-activity-track) > span {
+  background: var(--accent);
+}
+.stages {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  display: grid;
+  gap: 10px;
+}
+.stages li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stages li > span {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.stages li[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stages li[aria-current] > span {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+@media (max-width: 640px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 8px auto;
+  }
+  .paper {
+    height: 120px;
+  }
+}
