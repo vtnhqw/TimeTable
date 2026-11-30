@@ -354,14 +354,18 @@ export function renderWallpaper(
     drawRoundedRect(ctx, blockX, blockY, blockW, blockH, classCornerRadius);
     ctx.clip();
 
-    const paddingX = Math.min(width * 0.011, blockW * 0.09);
-    const paddingY = Math.min(paddingX, blockH * 0.05);
+    // Use one inset on every edge. Only reduce it on very narrow or short cards.
+    const padding = Math.min(
+      Math.round(width * 0.009),
+      blockW / 8,
+      blockH / 16,
+    );
     const text = fitClassText(
       ctx,
       getSubjectLabel(entry.subject, settings),
       settings.showRooms ? (entry.room ?? "") : "",
-      blockW - paddingX * 2,
-      blockH - paddingY * 2,
+      blockW - padding * 2,
+      blockH - padding * 2,
       width,
       settings.textSize ?? "standard",
     );
@@ -370,30 +374,31 @@ export function renderWallpaper(
     ctx.textBaseline = "top";
     ctx.fillStyle = textColor;
     ctx.font = classFont(text.fontSize, 600);
-    let curY = blockY + paddingY;
+    let curY = blockY + padding;
     for (const line of text.subjectLines) {
-      ctx.fillText(line, blockX + paddingX, curY);
-      curY += text.fontSize * 1.2;
+      ctx.fillText(line, blockX + padding, curY);
+      curY += text.fontSize * SUBJECT_LEADING;
     }
     if (text.roomLines.length) {
-      curY += text.fontSize * 0.35;
+      curY += text.fontSize * DETAIL_GAP;
       ctx.font = classFont(text.roomFontSize, 500);
       ctx.fillStyle = textColor;
       for (const line of text.roomLines) {
-        ctx.fillText(line, blockX + paddingX, curY);
-        curY += text.roomFontSize * 1.25;
+        ctx.fillText(line, blockX + padding, curY);
+        curY += text.roomFontSize * DETAIL_LEADING;
       }
     }
 
     if (text.complete && !entry.start.endsWith(":00")) {
       const startLabel = entry.start.replace(/^0/, "");
       ctx.font = classFont(text.roomFontSize, 500);
-      const timeY = curY + text.fontSize * 0.35;
+      const timeY = curY + text.fontSize * DETAIL_GAP;
       if (
-        timeY + text.roomFontSize * 1.25 <= blockY + blockH - paddingY &&
-        ctx.measureText(startLabel).width <= blockW - paddingX * 2
+        timeY + text.roomFontSize * DETAIL_LEADING <=
+          blockY + blockH - padding &&
+        ctx.measureText(startLabel).width <= blockW - padding * 2
       ) {
-        ctx.fillText(startLabel, blockX + paddingX, timeY);
+        ctx.fillText(startLabel, blockX + padding, timeY);
       }
     }
 
@@ -481,6 +486,10 @@ function limitLines(
   });
 }
 
+const SUBJECT_LEADING = 1.16;
+const DETAIL_LEADING = 1.2;
+const DETAIL_GAP = 0.22;
+
 function fitClassText(
   ctx: CanvasRenderingContext2D,
   subject: string,
@@ -503,11 +512,11 @@ function fitClassText(
   const roomFits = roomLines.every(
     (line) => ctx.measureText(line).width <= width,
   );
-  const gap = roomLines.length ? fontSize * 0.35 : 0;
+  const gap = roomLines.length ? fontSize * DETAIL_GAP : 0;
   const totalHeight =
-    subjectLines.length * fontSize * 1.2 +
+    subjectLines.length * fontSize * SUBJECT_LEADING +
     gap +
-    roomLines.length * roomFontSize * 1.25;
+    roomLines.length * roomFontSize * DETAIL_LEADING;
   if (
     width > 0 &&
     subjectLines.length &&
@@ -520,12 +529,13 @@ function fitClassText(
   // Keep a stable font size across the timetable; explicit shortening is reported.
   const subjectCount = Math.min(
     subjectLines.length,
-    Math.max(0, Math.floor(height / (fontSize * 1.2))),
+    Math.max(0, Math.floor(height / (fontSize * SUBJECT_LEADING))),
   );
-  const remainingHeight = height - subjectCount * fontSize * 1.2 - gap;
+  const remainingHeight =
+    height - subjectCount * fontSize * SUBJECT_LEADING - gap;
   const roomCount = Math.max(
     0,
-    Math.floor(remainingHeight / (roomFontSize * 1.25)),
+    Math.floor(remainingHeight / (roomFontSize * DETAIL_LEADING)),
   );
   ctx.font = classFont(fontSize, 600);
   const shortSubject = limitLines(ctx, subjectLines, subjectCount, width);
