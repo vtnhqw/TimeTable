@@ -2113,18 +2113,34 @@ h1 span {
 .step-button.active {
   box-shadow: inset 0 -3px var(--accent);
 }
+.device-picker {
+  --control-radius: 12px;
+}
+.device-panel {
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .device-panel {
+    transition: height 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+.device-picker .custom-dimensions input,
+.device-picker .button,
+.device-picker .detail-select select {
+  border-radius: var(--control-radius);
+}
 .device-family {
   display: flex;
   gap: 4px;
   padding: 4px;
   margin: 12px 0;
   background: var(--subtle);
-  border-radius: 10px;
+  border-radius: calc(var(--control-radius) + 4px);
 }
 .device-family button {
   flex: 1;
   min-height: 42px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: var(--muted);
   background: transparent;
 }

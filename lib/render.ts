@@ -282,7 +282,7 @@ export function renderWallpaper(
   });
 
   // 10. Draw Classes
-  const classCornerRadius = width * 0.014; // ~22px rounded corners
+  const classCornerRadius = gridRadius - colGap / 2;
   const startTotalMinutes = startHour * 60;
 
   layoutClasses(classes).forEach(({ entry, lane, lanes }) => {

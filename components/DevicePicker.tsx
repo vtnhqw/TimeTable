@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { DEVICES, resolveDevice } from "@/lib/devices";
 import type { DeviceId, WallpaperSettings } from "@/lib/schema";
@@ -23,6 +23,17 @@ export function DevicePicker({
   const [height, setHeight] = useState(
     String(settings.customSize?.height ?? 2400),
   );
+  const content = useRef<HTMLDivElement>(null);
+  const [panelHeight, setPanelHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const node = content.current;
+    if (!node) return;
+    const measure = () => setPanelHeight(node.getBoundingClientRect().height);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [family]);
   const w = Number(width),
     h = Number(height);
   const valid =
@@ -32,7 +43,7 @@ export function DevicePicker({
     h >= w &&
     h <= 4096;
   return (
-    <section className="wallpaper-controls">
+    <section className="wallpaper-controls device-picker">
       <h3 className="font-semibold">Wallpaper size</h3>
       <div role="group" aria-label="Phone family" className="device-family">
         {(["Apple", "Android", "Universal"] as const).map((f) => (
@@ -57,73 +68,89 @@ export function DevicePicker({
           </button>
         ))}
       </div>
-      {family !== "Universal" ? (
-        <label className="detail-control-row">
-          <span>{family === "Apple" ? "iPhone model" : "Samsung model"}</span>
-          <span className="detail-select model-select">
-            <select
-              value={device.id}
-              onChange={(e) =>
-                onChange({ ...settings, device: e.target.value as DeviceId })
-              }
-            >
-              {Object.values(DEVICES)
-                .filter(
-                  (d) =>
-                    d.id.startsWith(family === "Apple" ? "iphone" : "galaxy") &&
-                    (d.id !== "iphone-se" || device.id === d.id),
-                )
-                .map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-            </select>
-            <ChevronDown size={16} aria-hidden="true" />
-          </span>
-        </label>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (valid)
-              onChange({ ...settings, customSize: { width: w, height: h } });
-          }}
-        >
-          <p className="text-sm">
-            Use the default size or enter your screen resolution in pixels.
-          </p>
-          <div className="custom-dimensions">
-            {(["Width", "Height"] as const).map((axis) => (
-              <label key={axis}>
-                {axis} (px)
-                <input
-                  type="number"
-                  min={320}
-                  max={4096}
-                  required
-                  value={axis === "Width" ? width : height}
+      <div className="device-panel" style={{ height: panelHeight }}>
+        <div ref={content}>
+          {family !== "Universal" ? (
+            <label className="detail-control-row">
+              <span>
+                {family === "Apple" ? "iPhone model" : "Samsung model"}
+              </span>
+              <span className="detail-select model-select">
+                <select
+                  value={device.id}
                   onChange={(e) =>
-                    (axis === "Width" ? setWidth : setHeight)(e.target.value)
+                    onChange({
+                      ...settings,
+                      device: e.target.value as DeviceId,
+                    })
                   }
-                />
-              </label>
-            ))}
-          </div>
-          {!valid && (
-            <p role="status">
-              Enter whole numbers from 320 to 4096. Height must be at least the
-              width.
-            </p>
+                >
+                  {Object.values(DEVICES)
+                    .filter(
+                      (d) =>
+                        d.id.startsWith(
+                          family === "Apple" ? "iphone" : "galaxy",
+                        ) &&
+                        (d.id !== "iphone-se" || device.id === d.id),
+                    )
+                    .map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </span>
+            </label>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (valid)
+                  onChange({
+                    ...settings,
+                    customSize: { width: w, height: h },
+                  });
+              }}
+            >
+              <p className="text-sm">
+                Use the default size or enter your screen resolution in pixels.
+              </p>
+              <div className="custom-dimensions">
+                {(["Width", "Height"] as const).map((axis) => (
+                  <label key={axis}>
+                    {axis} (px)
+                    <input
+                      type="number"
+                      min={320}
+                      max={4096}
+                      required
+                      value={axis === "Width" ? width : height}
+                      onChange={(e) =>
+                        (axis === "Width" ? setWidth : setHeight)(
+                          e.target.value,
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+              {!valid && (
+                <p role="status">
+                  Enter whole numbers from 320 to 4096. Height must be at least
+                  the width.
+                </p>
+              )}
+              <button
+                className="button secondary"
+                disabled={!valid || (w === device.width && h === device.height)}
+              >
+                Apply size
+              </button>
+            </form>
           )}
-          <button
-            className="button secondary"
-            disabled={!valid || (w === device.width && h === device.height)}
-          >
-            Apply size
-          </button>
-        </form>
-      )}
+        </div>
+      </div>
       <p className="text-xs mt-3" aria-live="polite">
         Export size · {device.width} × {device.height} px
       </p>
