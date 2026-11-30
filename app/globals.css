@@ -1404,18 +1404,20 @@ h1 span {
   overflow: hidden;
   text-align: left;
 }
-.schedule-details summary {
+.schedule-details > summary,
+.download-adjustments > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  list-style: none;
-  cursor: pointer;
+  gap: 12px;
   min-height: 48px;
-  padding: 14px;
-  font-size: 12px;
+  padding: 14px 18px;
+  list-style: none;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
   color: var(--ink);
+  cursor: pointer;
 }
 .schedule-details summary::-webkit-details-marker {
   display: none;
@@ -1980,18 +1982,6 @@ h1 span {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
-}
-.download-adjustments > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 14px 18px;
-  list-style: none;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 .download-adjustments > summary::-webkit-details-marker {
   display: none;
