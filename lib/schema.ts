@@ -1,3 +1,4 @@
+import { DEVICES } from "./devices.ts";
 import { z } from "zod";
 
 export const DaySchema = z.enum([
@@ -40,12 +41,10 @@ export const ExtractionResultSchema = z.object({
 });
 export type ExtractionResult = z.infer<typeof ExtractionResultSchema>;
 
-export const DeviceIdSchema = z.enum([
-  "iphone-16-pro",
-  "iphone-16-pro-max",
-  "iphone-16",
-  "iphone-se",
-]);
+type PresetId = keyof typeof DEVICES;
+export const DeviceIdSchema = z.enum(
+  Object.keys(DEVICES) as [PresetId, ...PresetId[]],
+);
 export type DeviceId = z.infer<typeof DeviceIdSchema>;
 
 export const ThemeModeSchema = z.enum(["dark", "light"]);
@@ -53,6 +52,13 @@ export type ThemeMode = z.infer<typeof ThemeModeSchema>;
 
 export const WallpaperSettingsSchema = z.object({
   device: DeviceIdSchema,
+  customSize: z
+    .object({
+      width: z.number().int().min(320).max(4096),
+      height: z.number().int().min(320).max(4096),
+    })
+    .refine((s) => s.height >= s.width)
+    .optional(),
   theme: ThemeModeSchema,
   showRooms: z.boolean(),
   nameStyle: z.enum(["full", "short", "initials"]).default("full"),

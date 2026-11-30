@@ -14,11 +14,13 @@ export function PhonePreview({
   theme = "light",
   overlay = true,
   legacy = false,
+  device = "iphone-16-pro",
 }: {
   children: ReactNode;
   theme?: ThemeMode;
   overlay?: boolean;
   legacy?: boolean;
+  device?: string;
 }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -45,7 +47,7 @@ export function PhonePreview({
         {children}
         {overlay && (
           <div className="phone-ui" aria-hidden="true">
-            {!legacy && (
+            {!legacy && device.startsWith("iphone") && (
               <span className="dynamic-island">
                 <i />
               </span>

@@ -145,6 +145,7 @@ export function UploadStep({
         </div>
         <div className="phone-stage">
           <PhonePreview
+            device={settings.device}
             theme={onKeepEditing ? settings.theme : theme}
             legacy={Boolean(onKeepEditing) && settings.device === "iphone-se"}
           >

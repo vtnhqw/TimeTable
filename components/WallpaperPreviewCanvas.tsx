@@ -7,7 +7,7 @@ import React, {
   useImperativeHandle,
 } from "react";
 import { ClassEntry, WallpaperSettings } from "@/lib/schema";
-import { DEVICES } from "@/lib/devices";
+import { resolveDevice } from "@/lib/devices";
 import { THEMES } from "@/lib/themes";
 import { renderWallpaper } from "@/lib/render";
 
@@ -31,7 +31,7 @@ export const WallpaperPreviewCanvas = forwardRef<
 ) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const device = DEVICES[settings.device] || DEVICES["iphone-16-pro"];
+  const device = React.useMemo(() => resolveDevice(settings), [settings]);
   const theme = THEMES[settings.theme] || THEMES.dark;
 
   useEffect(() => {

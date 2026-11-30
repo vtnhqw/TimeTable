@@ -18,7 +18,7 @@ import { WallpaperDetailsControls } from "./WallpaperDetailsControls";
 import { ScheduleDetails } from "./ScheduleDetails";
 import { FullscreenWallpaperPreview } from "./FullscreenWallpaperPreview";
 import { PhonePreview } from "./PhonePreview";
-import { DEVICES } from "@/lib/devices";
+import { resolveDevice } from "@/lib/devices";
 import {
   WallpaperPreviewCanvas,
   WallpaperCanvasHandle,
@@ -41,7 +41,7 @@ export function PreviewStep({
   const [error, setError] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
   const [overlay, setOverlay] = useState(true);
-  const device = DEVICES[settings.device];
+  const device = resolveDevice(settings);
   async function download() {
     if (busy || !canvas.current) return;
     setBusy(true);
@@ -101,6 +101,7 @@ export function PreviewStep({
         <div className="space-y-3">
           <div className="preview-panel">
             <PhonePreview
+              device={settings.device}
               theme={settings.theme}
               overlay={overlay}
               legacy={settings.device === "iphone-se"}

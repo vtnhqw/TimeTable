@@ -5,7 +5,6 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Palette,
-  Smartphone,
   Moon,
   Sun,
   ArrowRight,
@@ -15,8 +14,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { ClassEntry, WallpaperSettings, DeviceId } from "@/lib/schema";
-import { DEVICES } from "@/lib/devices";
+import { ClassEntry, WallpaperSettings } from "@/lib/schema";
+import { DevicePicker } from "./DevicePicker";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
 import { WallpaperDetailsControls } from "./WallpaperDetailsControls";
 import { getSubjectLabel } from "@/lib/labels";
@@ -163,41 +162,7 @@ export function StyleStep({
           </div>
         </div>
 
-        {/* 2. Device Model Selection */}
-        <div className="space-y-3">
-          <label className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
-            <Smartphone className="w-3.5 h-3.5 text-blue-700" />
-            <span>iPhone Model</span>
-          </label>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {(Object.keys(DEVICES) as DeviceId[]).map((devId) => {
-              const dev = DEVICES[devId];
-              const isSelected = settings.device === devId;
-              return (
-                <button
-                  key={devId}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    onUpdateSettings({ ...settings, device: devId })
-                  }
-                  className={`p-3 rounded-2xl border text-center transition-all ${
-                    isSelected
-                      ? "bg-blue-800/15 border-blue-700 text-stone-800 shadow-sm"
-                      : "bg-white border-stone-200 text-stone-500 hover:text-stone-700 hover:border-stone-200"
-                  }`}
-                >
-                  <div className="text-xs font-bold truncate">{dev.name}</div>
-                  <div className="text-xs text-stone-500 font-mono mt-0.5">
-                    {dev.width}×{dev.height}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+        <DevicePicker settings={settings} onChange={onUpdateSettings} />
         <details open className="advanced-settings">
           <summary>
             Schedule details and labels{" "}
@@ -345,6 +310,7 @@ export function StyleStep({
         <MobilePreviewSheet onClose={() => setPreviewOpen(false)}>
           <div className="preview-panel">
             <PhonePreview
+              device={settings.device}
               theme={settings.theme}
               legacy={settings.device === "iphone-se"}
             >
@@ -369,6 +335,7 @@ export function StyleStep({
       <aside className="settings-preview">
         <div className="preview-panel">
           <PhonePreview
+            device={settings.device}
             theme={settings.theme}
             legacy={settings.device === "iphone-se"}
           >

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Minus, Plus, X } from "lucide-react";
 import { ClassEntry, WallpaperSettings } from "@/lib/schema";
-import { DEVICES } from "@/lib/devices";
+import { resolveDevice } from "@/lib/devices";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
 
 export function FullscreenWallpaperPreview({
@@ -23,7 +23,7 @@ export function FullscreenWallpaperPreview({
   const zoomFocus = useRef<{ x: number; y: number } | null>(null);
   const [fit, setFit] = useState(0.1);
   const [zoom, setZoom] = useState<number | null>(null);
-  const device = DEVICES[settings.device];
+  const device = resolveDevice(settings);
   const scale = zoom === null ? fit : Math.max(fit, zoom);
 
   useEffect(() => {
