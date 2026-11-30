@@ -978,12 +978,13 @@ h1 span {
   justify-content: center;
 }
 .step-button.active {
-  background: var(--surface);
-  box-shadow: 0 2px 7px #00000008;
-}
-.step-button.active .step-icon {
   background: var(--accent-soft);
   color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.step-button.active .step-icon {
+  background: var(--accent);
+  color: var(--surface);
   border-color: transparent;
 }
 .step-icon {
@@ -2094,9 +2095,6 @@ h1 span {
 .save-status[data-save="unsaved"],
 .save-status[data-save="temporary"] {
   border-inline-start: 4px solid #cc8a16;
-}
-.step-button.active {
-  box-shadow: inset 0 -3px var(--accent);
 }
 .device-picker {
   --control-radius: 12px;
