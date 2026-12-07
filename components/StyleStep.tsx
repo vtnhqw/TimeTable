@@ -243,7 +243,7 @@ export function StyleStep({
                   </div>
 
                   {/* 12-color picker palette for this subject */}
-                  <div className="flex items-center gap-1 flex-wrap justify-end">
+                  <div className="subject-color-palette">
                     {activeTheme.subjectColors.map((colorHex, cIdx) => (
                       <button
                         key={cIdx}
@@ -253,13 +253,8 @@ export function StyleStep({
                         aria-pressed={
                           currentColor.toLowerCase() === colorHex.toLowerCase()
                         }
-                        className={`color-swatch w-6 h-6 rounded-full transition-transform hover:scale-125 ${
-                          currentColor.toLowerCase() === colorHex.toLowerCase()
-                            ? "ring-2 ring-stone-700 scale-110"
-                            : "opacity-75 hover:opacity-100"
-                        }`}
+                        className="color-swatch"
                         style={{ backgroundColor: colorHex }}
-                        title={`Color ${cIdx + 1}`}
                       />
                     ))}
                   </div>

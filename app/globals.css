@@ -621,12 +621,6 @@ h1 span {
   min-height: 44px;
   min-width: 0;
 }
-.editor-workspace button.color-swatch {
-  min-height: 30px;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 .editor-workspace [role="switch"] {
   min-height: 24px;
 }
@@ -874,12 +868,6 @@ h1 span {
   }
   .class-row > div:last-child {
     margin-left: auto;
-  }
-  .editor-workspace button.color-swatch {
-    min-width: 32px;
-    width: 32px;
-    min-height: 32px;
-    height: 32px;
   }
 }
 @media (max-width: 380px) {
@@ -1441,14 +1429,6 @@ h1 span {
 .class-row .class-action:active:not(:disabled) {
   transform: scale(0.94);
 }
-.editor-workspace button.color-swatch {
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
-}
-.editor-workspace button.color-swatch:hover {
-  transform: scale(1.1);
-}
 .schedule-details {
   margin-top: 18px;
   border: 1px solid var(--line);
@@ -1790,16 +1770,38 @@ h1 span {
   font-size: 14px;
   line-height: 1.6;
 }
+.subject-color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
 .editor-workspace button.color-swatch {
+  flex: 0 0 44px;
   min-width: 44px;
   min-height: 44px;
   width: 44px;
   height: 44px;
+  padding: 0;
+  border-radius: 50%;
   border: 7px solid var(--surface);
   background-clip: padding-box;
+  transition: box-shadow 160ms ease;
+}
+.editor-workspace button.color-swatch:hover,
+.editor-workspace button.color-swatch:active:not(:disabled) {
+  transform: none;
 }
 .editor-workspace button.color-swatch:hover {
-  transform: scale(1.05);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+.editor-workspace button.color-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ink) inset;
+}
+.editor-workspace button.color-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .privacy-note,
 .upload-zone small {
