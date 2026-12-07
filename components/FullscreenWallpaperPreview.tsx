@@ -135,7 +135,7 @@ export function FullscreenWallpaperPreview({
           </div>
           <Button
             variant="outline"
-            className="button secondary"
+            className="button secondary close-button"
             autoFocus
             aria-label="Close full screen preview"
             onClick={onClose}

@@ -14,7 +14,7 @@ import {
   Calendar,
   Image as ImageIcon,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ClassEntry, Day } from "@/lib/schema";
 import { getSubjectColor } from "@/lib/colors";
 import { DAYS_ORDER } from "@/lib/time";
@@ -56,6 +56,7 @@ export function ReviewStep({
   };
   const [editingEntry, setEditingEntry] = useState<ClassEntry | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [selectedDayFilter, setSelectedDayFilter] = useState<Day | "All">(
     "All",
   );
@@ -283,113 +284,109 @@ export function ReviewStep({
       </div>
 
       {/* Class List */}
-      <div className="space-y-2.5">
-        <AnimatePresence initial={false}>
-          {filteredClasses.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-stone-200 rounded-3xl space-y-3 bg-white">
-              <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
-              <p className="text-sm font-medium text-stone-500">
-                No classes{" "}
-                {selectedDayFilter === "All"
-                  ? "added yet"
-                  : `on ${selectedDayFilter}`}
-                .
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingEntry(null);
-                  setIsModalOpen(true);
-                }}
-                className="text-xs text-blue-700 hover:underline"
-              >
-                {selectedDayFilter === "All"
-                  ? "+ Add your first class"
-                  : `Add a class on ${{ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[selectedDayFilter]}`}
-              </button>
-            </div>
-          ) : (
-            filteredClasses.map((item) => (
-              <motion.div
-                key={item.id}
-                layout
-                transition={{
-                  layout: { type: "spring", stiffness: 450, damping: 38 },
-                  opacity: { duration: 0.18 },
-                }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="class-row p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 hover:border-stone-200 transition-colors flex items-center justify-between gap-3 group"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-2.5 h-10 rounded-full flex-shrink-0"
-                    style={{
-                      backgroundColor:
-                        item.color ||
-                        getSubjectColor(
-                          item.subject,
-                          "light",
-                          Array.from(
-                            new Set(classes.map((c) => c.subject)),
-                          ).indexOf(item.subject),
-                        ),
-                    }}
-                  />
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-stone-800 truncate">
-                      {item.subject}
-                    </h4>
-                    {conflictingIds.has(item.id) && (
-                      <span className="text-xs text-amber-800">
-                        Time conflict
+      <motion.div
+        key={selectedDayFilter}
+        className="space-y-2.5"
+        initial={{ opacity: reduceMotion ? 1 : 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
+      >
+        {filteredClasses.length === 0 ? (
+          <div className="text-center py-12 border border-dashed border-stone-200 rounded-3xl space-y-3 bg-white">
+            <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
+            <p className="text-sm font-medium text-stone-500">
+              No classes{" "}
+              {selectedDayFilter === "All"
+                ? "added yet"
+                : `on ${selectedDayFilter}`}
+              .
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingEntry(null);
+                setIsModalOpen(true);
+              }}
+              className="text-xs text-blue-700 hover:underline"
+            >
+              {selectedDayFilter === "All"
+                ? "+ Add your first class"
+                : `Add a class on ${{ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[selectedDayFilter]}`}
+            </button>
+          </div>
+        ) : (
+          filteredClasses.map((item) => (
+            <div
+              key={item.id}
+              className="class-row p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 hover:border-stone-200 transition-colors flex items-center justify-between gap-3 group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-2.5 h-10 rounded-full flex-shrink-0"
+                  style={{
+                    backgroundColor:
+                      item.color ||
+                      getSubjectColor(
+                        item.subject,
+                        "light",
+                        Array.from(
+                          new Set(classes.map((c) => c.subject)),
+                        ).indexOf(item.subject),
+                      ),
+                  }}
+                />
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-stone-800 truncate">
+                    {item.subject}
+                  </h4>
+                  {conflictingIds.has(item.id) && (
+                    <span className="text-xs text-amber-800">
+                      Time conflict
+                    </span>
+                  )}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 mt-0.5">
+                    <span className="font-semibold text-blue-700">
+                      {item.day}
+                    </span>
+                    <span className="flex items-center gap-1 font-mono text-stone-600">
+                      <Clock className="w-3 h-3 text-stone-500" />
+                      {item.start} – {item.end}
+                    </span>
+                    {item.room && (
+                      <span className="flex items-center gap-1 text-stone-500">
+                        <MapPin className="w-3 h-3 text-stone-500" />
+                        {item.room}
                       </span>
                     )}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 mt-0.5">
-                      <span className="font-semibold text-blue-700">
-                        {item.day}
-                      </span>
-                      <span className="flex items-center gap-1 font-mono text-stone-600">
-                        <Clock className="w-3 h-3 text-stone-500" />
-                        {item.start} – {item.end}
-                      </span>
-                      {item.room && (
-                        <span className="flex items-center gap-1 text-stone-500">
-                          <MapPin className="w-3 h-3 text-stone-500" />
-                          {item.room}
-                        </span>
-                      )}
-                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <button
-                    onClick={() => {
-                      setEditingEntry(item);
-                      setIsModalOpen(true);
-                    }}
-                    className="class-action p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-800 transition-colors"
-                    title="Edit Class"
-                    aria-label={`Edit ${item.subject}`}
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(item.id)}
-                    className="class-action delete-action p-2 rounded-lg bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-400 transition-colors"
-                    title="Delete Class"
-                    aria-label={`Delete ${item.subject}`}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </motion.div>
-            ))
-          )}
-        </AnimatePresence>
-      </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  onClick={() => {
+                    setEditingEntry(item);
+                    setIsModalOpen(true);
+                  }}
+                  className="class-action p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-800 transition-colors"
+                  title="Edit Class"
+                  aria-label={`Edit ${item.subject}`}
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => handleDelete(item.id)}
+                  className="class-action delete-action p-2 rounded-lg bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-400 transition-colors"
+                  title="Delete Class"
+                  aria-label={`Delete ${item.subject}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </motion.div>
 
       {/* Nav Actions */}
       <div className="step-actions">

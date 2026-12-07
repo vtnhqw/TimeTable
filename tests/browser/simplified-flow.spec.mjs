@@ -7,14 +7,18 @@ test("existing schedules have clear replacement actions and a focused download p
   await page.getByRole("button", { name: "Try a sample", exact: true }).click();
   await page.reload();
   await expect(
-    page.getByText("Previous schedule restored.", { exact: true }),
+    page.getByText("Saved in this browser", { exact: true }),
   ).toBeVisible();
+  const statusBefore = await page.locator(".save-status").boundingBox();
   await page
     .getByRole("button", { name: "Delete Calculus II", exact: true })
     .click();
   await expect(
-    page.getByText("Previous schedule restored.", { exact: true }),
-  ).toHaveCount(0);
+    page.getByText("Saved in this browser", { exact: true }),
+  ).toBeVisible();
+  expect(await page.locator(".save-status").boundingBox()).toEqual(
+    statusBefore,
+  );
   await page
     .getByRole("navigation")
     .getByRole("button", { name: /Upload/ })

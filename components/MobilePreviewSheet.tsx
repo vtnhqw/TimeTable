@@ -57,7 +57,7 @@ export function MobilePreviewSheet({
         <h2 id="mobile-preview-title">Live wallpaper preview</h2>
         <Button
           variant="outline"
-          className="button secondary"
+          className="button secondary close-button"
           autoFocus
           onClick={onClose}
           aria-label="Close preview"

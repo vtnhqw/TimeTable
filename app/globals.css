@@ -144,6 +144,23 @@ svg {
 .icon-button:hover {
   background: var(--subtle);
 }
+button.close-button,
+.dialog-card button.close-button,
+.editor-workspace button.close-button {
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .main-shell {
   width: 100%;
   max-width: 1200px;
@@ -302,10 +319,13 @@ h1 span {
   border-radius: 50%;
 }
 .phone-device {
+  --phone-radius: 45px;
+  --phone-bezel: 7px;
+  --screen-radius: calc(var(--phone-radius) - var(--phone-bezel) - 1px);
   position: relative;
   width: min(280px, 100%);
-  padding: 7px;
-  border-radius: 45px;
+  padding: var(--phone-bezel);
+  border-radius: var(--phone-radius);
   background: linear-gradient(
     100deg,
     #757677,
@@ -323,8 +343,10 @@ h1 span {
 }
 .phone-display {
   position: relative;
-  border-radius: 37px;
+  border-radius: var(--screen-radius);
   overflow: hidden;
+  clip-path: inset(0 round var(--screen-radius));
+  isolation: isolate;
   background: #12151a;
   container-type: inline-size;
   border: 2px solid #080909;
@@ -333,6 +355,7 @@ h1 span {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 0;
 }
 .phone-ui {
   position: absolute;
@@ -471,6 +494,7 @@ h1 span {
   border-radius: 0 2px 2px 0;
 }
 .phone-legacy {
+  --screen-radius: 4px;
   padding: 40px 7px;
   border-radius: 34px;
 }
@@ -2210,17 +2234,16 @@ h1 span {
 }
 /* Frame proportions adapted from Devices.css (public/licenses/devices-css.txt). */
 .phone-apple:not(.phone-legacy) {
+  --phone-bezel: 9px;
   container-type: inline-size;
   background: #080809;
   border-color: #666564;
-  padding: 9px;
   box-shadow:
     inset 0 0 2px 1px #b6b3b0,
     inset 0 0 0 4px #454443,
     0 16px 32px -14px #0006;
 }
 .phone-apple:not(.phone-legacy) .phone-display {
-  border-radius: 13cqw;
   border: 0;
 }
 .antenna-bands {

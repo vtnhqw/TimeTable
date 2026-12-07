@@ -46,7 +46,6 @@ export default function Home() {
   );
   const [currentStep, setCurrentStep] = useState<WizardStep>("upload");
   const [classes, setClasses] = useState<ClassEntry[]>([]);
-  const [restored, setRestored] = useState(false);
   const [classSave, setClassSave] = useState<SaveStatus | null>(null);
   const [settingsSave, setSettingsSave] = useState<SaveStatus | null>(null);
   const [extractionError, setExtractionError] = useState<string | null>(null);
@@ -65,7 +64,6 @@ export default function Home() {
 
     if (savedClasses && savedClasses.length > 0) {
       setClasses(savedClasses);
-      setRestored(true);
     }
     setCurrentStep(loadStep(Boolean(savedClasses?.length)));
 
@@ -83,13 +81,11 @@ export default function Home() {
 
   // Save changes in this browser
   const handleUpdateClasses = (newClasses: ClassEntry[]) => {
-    setRestored(false);
     setClasses(newClasses);
     setClassSave(saveClassesToStorage(newClasses));
   };
 
   const handleUpdateSettings = (newSettings: WallpaperSettings) => {
-    setRestored(false);
     setSettings(newSettings);
     setSettingsSave(saveSettingsToStorage(newSettings));
   };
@@ -111,7 +107,6 @@ export default function Home() {
     setExtractionError(null);
     setManualEntry(false);
     setWarnings([]);
-    setRestored(false);
     setCurrentStep("extracting");
     setOcrProgress(5);
     setOcrStatus("Preparing your image…");
@@ -169,7 +164,6 @@ export default function Home() {
     setWarnings([]);
     setExtractionError(null);
     setRetryFile(null);
-    setRestored(false);
     setManualEntry(true);
     setCurrentStep("review");
   };
@@ -185,7 +179,6 @@ export default function Home() {
     setExtractionError(null);
     setRetryFile(null);
     setManualEntry(false);
-    setRestored(false);
     setSourceFile(null);
     handleUpdateClasses(SAMPLE_CLASSES);
     setWarnings([]);
@@ -208,7 +201,6 @@ export default function Home() {
       setExtractionError(null);
       setRetryFile(null);
       setManualEntry(false);
-      setRestored(false);
       setCurrentStep("upload");
     }
   };
@@ -238,14 +230,13 @@ export default function Home() {
       <Navbar onReset={handleReset} hasData={classes.length > 0} />
 
       <main className="main-shell">
-        {(restored || saveStatus) && (
+        {saveStatus && (
           <div
-            className={`save-status ${saveStatus === "saved" && !restored ? "save-status-compact" : ""}`}
+            className={`save-status ${saveStatus === "saved" ? "save-status-compact" : ""}`}
             data-save={saveStatus}
             role="status"
           >
             <div>
-              {restored && <span>Previous schedule restored. </span>}
               <span>
                 {saveStatus === "unsaved"
                   ? "Changes are not saved. Keep this page open to avoid losing them."

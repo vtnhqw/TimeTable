@@ -136,7 +136,10 @@ export function renderWallpaper(
   const colWidth = (dayColumnsWidth - (days.length - 1) * colGap) / days.length;
 
   // 5. Draw Card Backdrop for the Timetable Grid (Apple glassmorphism card style)
-  const cardRadius = width * 0.028; // ~38px
+  const cornerUnit = Math.min(width, height);
+  const cardRadius = cornerUnit * 0.032;
+  const gridRadius = cornerUnit * 0.02;
+  const headerRadius = cornerUnit * 0.018;
   const cardPaddingTop = width * 0.014;
   const cardPaddingBottom = width * 0.014;
   const cardPaddingSide = width * 0.014;
@@ -176,7 +179,7 @@ export function renderWallpaper(
       topSafeY,
       headerPillW,
       headerPillH,
-      width * 0.014,
+      headerRadius,
     );
     ctx.fillStyle = theme.dayHeaderBg;
     ctx.fill();
@@ -189,7 +192,6 @@ export function renderWallpaper(
 
   const gridLeft = sideMargin + timeGutterWidth - colGap / 2;
   const gridRight = sideMargin + gridWidth;
-  const gridRadius = width * 0.014;
   ctx.save();
   ctx.beginPath();
   drawRoundedRect(
@@ -412,7 +414,8 @@ export function renderWallpaper(
 }
 
 /**
- * Helper to draw rounded rectangle on canvas context.
+ * Apple-inspired continuous corners shared by frames, headers, and cards.
+ * A longer tangent than a circular arc gives a softer transition to each edge.
  */
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -422,16 +425,45 @@ function drawRoundedRect(
   h: number,
   r: number,
 ): void {
-  const radius = Math.min(r, w / 2, h / 2);
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  const tangent = radius * 0.7;
   ctx.moveTo(x + radius, y);
   ctx.lineTo(x + w - radius, y);
-  ctx.arcTo(x + w, y, x + w, y + radius, radius);
+  ctx.bezierCurveTo(
+    x + w - radius + tangent,
+    y,
+    x + w,
+    y + radius - tangent,
+    x + w,
+    y + radius,
+  );
   ctx.lineTo(x + w, y + h - radius);
-  ctx.arcTo(x + w, y + h, x + w - radius, y + h, radius);
+  ctx.bezierCurveTo(
+    x + w,
+    y + h - radius + tangent,
+    x + w - radius + tangent,
+    y + h,
+    x + w - radius,
+    y + h,
+  );
   ctx.lineTo(x + radius, y + h);
-  ctx.arcTo(x, y + h, x, y + h - radius, radius);
+  ctx.bezierCurveTo(
+    x + radius - tangent,
+    y + h,
+    x,
+    y + h - radius + tangent,
+    x,
+    y + h - radius,
+  );
   ctx.lineTo(x, y + radius);
-  ctx.arcTo(x, y, x + radius, y, radius);
+  ctx.bezierCurveTo(
+    x,
+    y + radius - tangent,
+    x + radius - tangent,
+    y,
+    x + radius,
+    y,
+  );
   ctx.closePath();
 }
 

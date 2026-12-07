@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("existing schedule survives cancelled replacement and restore is explained", async ({
+test("existing schedule survives cancelled replacement and save status stays compact", async ({
   page,
 }) => {
   await page.goto("/");
@@ -10,7 +10,7 @@ test("existing schedule survives cancelled replacement and restore is explained"
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByText("Previous schedule restored.", { exact: true }),
+    page.getByText("Saved in this browser", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(
@@ -179,9 +179,6 @@ test("restoring saved data does not require writable storage", async ({
     };
   });
   await page.reload();
-  await expect(
-    page.getByText("Previous schedule restored.", { exact: true }),
-  ).toBeVisible();
   await expect(
     page.getByText("Saved in this browser", { exact: true }),
   ).toBeVisible();
