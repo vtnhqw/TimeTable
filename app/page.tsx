@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
+import { Github } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { StepIndicator, WizardStep } from "@/components/StepIndicator";
 import { UploadStep } from "@/components/UploadStep";
@@ -346,6 +347,10 @@ export default function Home() {
 
       <footer className="site-footer">
         <p>Timetable</p>
+        <a className="footer-github" href="https://github.com/vtnhqw" target="_blank" rel="noopener noreferrer" aria-label="vtnhqw on GitHub (opens in a new tab)">
+          <Github size={18} aria-hidden="true" />
+          <span>@vtnhqw</span>
+        </a>
       </footer>
     </div>
   );
