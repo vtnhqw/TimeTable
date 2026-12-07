@@ -25,6 +25,9 @@ import { PhonePreview } from "./PhonePreview";
 import { THEMES } from "@/lib/themes";
 import { getSubjectColor } from "@/lib/colors";
 
+// Display warm-to-cool hues without changing the default subject assignments.
+const SWATCH_ORDER = [6, 8, 2, 10, 1, 7, 5, 0, 11, 3, 9, 4] as const;
+
 interface StyleStepProps {
   classes: ClassEntry[];
   settings: WallpaperSettings;
@@ -244,19 +247,25 @@ export function StyleStep({
 
                   {/* 12-color picker palette for this subject */}
                   <div className="subject-color-palette">
-                    {activeTheme.subjectColors.map((colorHex, cIdx) => (
-                      <button
-                        key={cIdx}
-                        type="button"
-                        onClick={() => onUpdateSubjectColor(subject, colorHex)}
-                        aria-label={`${subject}: color ${cIdx + 1}`}
-                        aria-pressed={
-                          currentColor.toLowerCase() === colorHex.toLowerCase()
-                        }
-                        className="color-swatch"
-                        style={{ backgroundColor: colorHex }}
-                      />
-                    ))}
+                    {SWATCH_ORDER.map((cIdx) => {
+                      const colorHex = activeTheme.subjectColors[cIdx];
+                      return (
+                        <button
+                          key={cIdx}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSubjectColor(subject, colorHex)
+                          }
+                          aria-label={`${subject}: color ${cIdx + 1}`}
+                          aria-pressed={
+                            currentColor.toLowerCase() ===
+                            colorHex.toLowerCase()
+                          }
+                          className="color-swatch"
+                          style={{ backgroundColor: colorHex }}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               );
