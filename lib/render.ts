@@ -121,13 +121,18 @@ export function renderWallpaper(
   const timeGutterWidth = width * 0.1; // ~108px for "09:00" labels
   const headerHeight = height * 0.024; // ~62px for Mon, Tue etc.
   const headerGap = height * 0.008; // gap between header and grid
+  const timeFontScale = Math.round(width * 0.019);
+  // The last hour label is centered on the bottom grid line.
+  const timeLabelBottomSpace = timeFontScale / 2;
 
   const scheduleTop = topSafeY + headerHeight + headerGap;
-  const scheduleHeight = totalGridHeight - headerHeight - headerGap;
+  const scheduleHeight =
+    totalGridHeight - headerHeight - headerGap - timeLabelBottomSpace;
   const hourRowHeight = scheduleHeight / totalHours;
 
   const colGap = width * 0.01; // ~10px between day columns
-  const dayColumnsWidth = gridWidth - timeGutterWidth;
+  // Include the outer half-gap in the available width, not the card padding.
+  const dayColumnsWidth = gridWidth - timeGutterWidth - colGap / 2;
   const colWidth = (dayColumnsWidth - (days.length - 1) * colGap) / days.length;
 
   // 5. Draw Card Backdrop for the Timetable Grid (Apple glassmorphism card style)
@@ -183,7 +188,7 @@ export function renderWallpaper(
   });
 
   const gridLeft = sideMargin + timeGutterWidth - colGap / 2;
-  const gridRight = sideMargin + gridWidth + colGap / 2;
+  const gridRight = sideMargin + gridWidth;
   const gridRadius = width * 0.014;
   ctx.save();
   ctx.beginPath();
@@ -212,7 +217,6 @@ export function renderWallpaper(
   ctx.restore();
 
   // 7. Draw Horizontal Hour Grid Lines & Time Labels
-  const timeFontScale = Math.round(width * 0.019); // Secondary hierarchy for the time gutter
   ctx.font = `500 ${timeFontScale}px ${SYSTEM_FONT_STACK}`;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
@@ -237,7 +241,7 @@ export function renderWallpaper(
     ctx.lineWidth = Math.max(1.5, width * 0.0015);
     ctx.setLineDash([]);
     ctx.moveTo(sideMargin + timeGutterWidth - colGap / 2, y);
-    ctx.lineTo(sideMargin + gridWidth + colGap / 2, y);
+    ctx.lineTo(gridRight, y);
     ctx.stroke();
     ctx.restore();
   }

@@ -158,7 +158,7 @@ for (const theme of [THEMES.dark, THEMES.light]) {
       const ctx = canvas.getContext("2d");
       const days = showWeekend === "always" ? 7 : 5;
       const left = device.width * (0.038 + 0.1 - 0.01 / 2);
-      const laneWidth = (device.width * (1 - 0.038 * 2 - 0.1 + 0.01)) / days;
+      const laneWidth = (device.width * (1 - 0.038 * 2 - 0.1 + 0.005)) / days;
       const y = Math.round(device.height * 0.45);
       const pixel = (x) =>
         Array.from(ctx.getImageData(Math.round(x), y, 1, 1).data).slice(0, 3);
@@ -199,10 +199,14 @@ test("class cards have equal top, bottom, and side spacing", () => {
   );
   const ctx = canvas.getContext("2d");
   const gridLeft = device.width * (0.038 + 0.1 - 0.005);
-  const cellWidth = (device.width * (1 - 0.076 - 0.1 + 0.01)) / 5;
+  const cellWidth = (device.width * (1 - 0.076 - 0.1 + 0.005)) / 5;
   const top = device.height * (0.27 + 0.024 + 0.008);
   const bottom =
-    top + (device.height * (1 - 0.08 - 0.27 - 0.024 - 0.008) * 2) / 11;
+    top +
+    ((device.height * (1 - 0.08 - 0.27 - 0.024 - 0.008) -
+      Math.round(device.width * 0.019) / 2) *
+      2) /
+      11;
   const isRed = (x, y) => {
     const [r, g, b] = ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
     return r === 255 && g === 0 && b === 0;
