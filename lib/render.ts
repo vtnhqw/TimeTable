@@ -9,7 +9,7 @@ import {
   timeToMinutes,
   formatHourLabel,
 } from "./time.ts";
-import { getSubjectColor, getContrastingTextColor } from "./colors.ts";
+import { getSubjectColor, readableCardColor } from "./colors.ts";
 
 const SYSTEM_FONT_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif';
@@ -325,11 +325,11 @@ export function renderWallpaper(
     const blockW = laneWidth - laneGap;
 
     // Class fill color
-    const fillColor =
+    const fillColor = readableCardColor(
       entry.color ||
       subjectColorMap.get(entry.subject.trim()) ||
-      theme.subjectColors[0];
-    const textColor = getContrastingTextColor(fillColor);
+      theme.subjectColors[0]);
+    const textColor = "white";
 
     // A restrained neutral shadow keeps neighboring cards distinct.
     ctx.save();
@@ -347,8 +347,7 @@ export function renderWallpaper(
     ctx.save();
     ctx.beginPath();
     drawRoundedRect(ctx, blockX, blockY, blockW, blockH, classCornerRadius);
-    ctx.strokeStyle =
-      textColor === "black" ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.2)";
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
@@ -535,7 +534,7 @@ function fitClassText(
   canvasWidth: number,
   textSize: WallpaperSettings["textSize"],
 ) {
-  const scale = { small: 0.018, standard: 0.02, large: 0.023 }[textSize];
+  const scale = { small: 0.02, standard: 0.024, large: 0.028 }[textSize];
   const fontSize = Math.max(11, Math.round(canvasWidth * scale));
   const roomFontSize = Math.max(10, Math.round(fontSize * 0.82));
   ctx.font = classFont(fontSize, 600);
@@ -558,12 +557,15 @@ function fitClassText(
     subjectLines.length &&
     subjectFits &&
     roomFits &&
+    subjectLines.length <= 3 &&
+    roomLines.length <= 1 &&
     totalHeight <= height
   ) {
     return { subjectLines, roomLines, fontSize, roomFontSize, complete: true };
   }
   // Keep a stable font size across the timetable; explicit shortening is reported.
   const subjectCount = Math.min(
+    3,
     subjectLines.length,
     Math.max(0, Math.floor(height / (fontSize * SUBJECT_LEADING))),
   );
@@ -578,7 +580,7 @@ function fitClassText(
   ctx.font = classFont(roomFontSize, 500);
   return {
     subjectLines: shortSubject,
-    roomLines: limitLines(ctx, roomLines, roomCount, width),
+    roomLines: limitLines(ctx, roomLines, Math.min(1, roomCount), width),
     fontSize,
     roomFontSize,
     complete: false,

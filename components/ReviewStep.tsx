@@ -14,7 +14,7 @@ import {
   Calendar,
   Image as ImageIcon,
 } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ClassEntry, Day } from "@/lib/schema";
 import { getSubjectColor } from "@/lib/colors";
 import { DAYS_ORDER } from "@/lib/time";
@@ -286,13 +286,14 @@ export function ReviewStep({
       {/* Class List */}
       <motion.div
         key={selectedDayFilter}
-        className="space-y-2.5"
+        className="relative"
         initial={{ opacity: reduceMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
       >
+        <AnimatePresence initial={false}>
         {filteredClasses.length === 0 ? (
-          <div className="text-center py-12 border border-dashed border-stone-200 rounded-3xl space-y-3 bg-white">
+          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: reduceMotion ? 0 : 0.18 }} className="text-center py-12 border border-dashed border-stone-200 rounded-3xl space-y-3 bg-white">
             <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
             <p className="text-sm font-medium text-stone-500">
               No classes{" "}
@@ -313,11 +314,18 @@ export function ReviewStep({
                 ? "+ Add your first class"
                 : `Add a class on ${{ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[selectedDayFilter]}`}
             </button>
-          </div>
+          </motion.div>
         ) : (
           filteredClasses.map((item) => (
-            <div
+            <motion.div
               key={item.id}
+              initial={{ opacity: 0, height: 0, paddingBottom: 0 }}
+              animate={{ opacity: 1, height: "auto", paddingBottom: 10 }}
+              exit={{ opacity: 0, height: 0, paddingBottom: 0, scale: 0.98, pointerEvents: "none" }}
+              transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1], opacity: { duration: reduceMotion ? 0 : 0.14 } }}
+              style={{ overflow: "hidden", transformOrigin: "center top" }}
+            >
+            <div
               className="class-row p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 hover:border-stone-200 transition-colors flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -384,8 +392,10 @@ export function ReviewStep({
                 </button>
               </div>
             </div>
+            </motion.div>
           ))
         )}
+        </AnimatePresence>
       </motion.div>
 
       {/* Nav Actions */}

@@ -12,7 +12,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Timetable Wallpaper — One-Week iPhone Schedule Wallpapers",
+  title: "Timetable Wallpaper",
   description:
     "Turn your university class timetable into a colorful, aesthetic iPhone wallpaper with subjects in distinct colors. Upload, review, customize and download.",
 };

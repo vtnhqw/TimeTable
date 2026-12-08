@@ -121,7 +121,7 @@ export function PreviewStep({
             aria-haspopup="dialog"
             onClick={() => setFullscreen(true)}
           >
-            <Maximize2 size={18} /> View full screen
+            <Maximize2 size={18} /> Full-size preview & zoom
           </Button>
         </div>
         <div className="space-y-5">
