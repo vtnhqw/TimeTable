@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -156,7 +157,7 @@ export function AddClassModal({
               <button
                 onClick={onClose}
                 aria-label="Close class editor"
-                className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-800 flex items-center justify-center transition-colors"
+                className="close-button w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-800 flex items-center justify-center transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -278,21 +279,26 @@ export function AddClassModal({
 
               {/* Actions */}
               <div className="flex items-center justify-end gap-2 pt-3">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={onClose}
                   className="button secondary"
                 >
                   Cancel
-                </button>
-                <button type="submit" className="button primary">
+                </Button>
+                <Button
+                  variant="default"
+                  type="submit"
+                  className="button primary"
+                >
                   {initialEntry ? (
                     <Save className="w-4 h-4" />
                   ) : (
                     <Plus className="w-4 h-4" />
                   )}
                   <span>{initialEntry ? "Save Changes" : "Add Class"}</span>
-                </button>
+                </Button>
               </div>
             </form>
           </motion.div>

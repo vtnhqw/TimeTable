@@ -5,11 +5,11 @@ test("refresh keeps the current step and selected text size", async ({
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try a sample", exact: true }).click();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   await page.getByLabel("Text size", { exact: false }).selectOption("small");
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Make it yours." }),
+    page.getByRole("heading", { name: "Customize your wallpaper" }),
   ).toBeVisible();
   await expect(page.getByLabel("Text size", { exact: false })).toHaveValue(
     "small",

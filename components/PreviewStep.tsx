@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
 import {
   Download,
@@ -8,8 +9,6 @@ import {
   Eye,
   EyeOff,
   Check,
-  Sun,
-  Moon,
   Image,
 } from "lucide-react";
 import { ClassEntry, WallpaperSettings } from "@/lib/schema";
@@ -17,7 +16,7 @@ import { WallpaperDetailsControls } from "./WallpaperDetailsControls";
 import { ScheduleDetails } from "./ScheduleDetails";
 import { FullscreenWallpaperPreview } from "./FullscreenWallpaperPreview";
 import { PhonePreview } from "./PhonePreview";
-import { DEVICES } from "@/lib/devices";
+import { resolveDevice } from "@/lib/devices";
 import {
   WallpaperPreviewCanvas,
   WallpaperCanvasHandle,
@@ -40,7 +39,7 @@ export function PreviewStep({
   const [error, setError] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
   const [overlay, setOverlay] = useState(true);
-  const device = DEVICES[settings.device];
+  const device = resolveDevice(settings);
   async function download() {
     if (busy || !canvas.current) return;
     setBusy(true);
@@ -68,36 +67,25 @@ export function PreviewStep({
     <section className="max-w-5xl mx-auto space-y-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2>Your week, to go.</h2>
+          <h2>Download your wallpaper</h2>
           <p className="text-stone-500">Made for your {device.name}.</p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             className="button secondary"
             aria-pressed={overlay}
             onClick={() => setOverlay(!overlay)}
           >
             {overlay ? <Eye size={16} /> : <EyeOff size={16} />} Clock preview
-          </button>
-          <button
-            className="button secondary"
-            aria-label="Switch wallpaper theme"
-            onClick={() => {
-              setSuccess(false);
-              onUpdateSettings({
-                ...settings,
-                theme: settings.theme === "dark" ? "light" : "dark",
-              });
-            }}
-          >
-            {settings.theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
+          </Button>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         <div className="space-y-3">
           <div className="preview-panel">
             <PhonePreview
+              device={settings.device}
               theme={settings.theme}
               overlay={overlay}
               legacy={settings.device === "iphone-se"}
@@ -111,13 +99,14 @@ export function PreviewStep({
               />
             </PhonePreview>
           </div>
-          <button
+          <Button
+            variant="outline"
             className="button secondary w-full"
             aria-haspopup="dialog"
             onClick={() => setFullscreen(true)}
           >
-            <Maximize2 size={18} /> View full screen
-          </button>
+            <Maximize2 size={18} /> Full-size preview & zoom
+          </Button>
         </div>
         <div className="space-y-5">
           <div className="border border-stone-200 rounded-2xl p-6 space-y-5">
@@ -148,7 +137,8 @@ export function PreviewStep({
                 <dd>PNG image</dd>
               </div>
             </dl>
-            <button
+            <Button
+              variant="default"
               className="button primary w-full"
               disabled={busy}
               onClick={download}
@@ -159,7 +149,7 @@ export function PreviewStep({
                 : success
                   ? "Download again"
                   : "Download wallpaper"}
-            </button>
+            </Button>
             <div aria-live="polite">
               {success && (
                 <p className="text-xs text-blue-700">
@@ -177,6 +167,26 @@ export function PreviewStep({
             <summary>
               Adjust wallpaper <ChevronDown size={16} aria-hidden="true" />
             </summary>
+            <div className="wallpaper-theme-row" role="group" aria-label="Wallpaper theme">
+              <span>Theme</span>
+              <div className="wallpaper-theme-options">
+                {(["light", "dark"] as const).map((theme) => (
+                  <label key={theme} className="label-style-option">
+                    <input
+                      type="radio"
+                      name="preview-wallpaper-theme"
+                      value={theme}
+                      checked={settings.theme === theme}
+                      onChange={() => {
+                        setSuccess(false);
+                        onUpdateSettings({ ...settings, theme });
+                      }}
+                    />
+                    <span>{theme === "light" ? "Light" : "Dark"}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
             <WallpaperDetailsControls
               classes={classes}
               settings={settings}
@@ -194,9 +204,13 @@ export function PreviewStep({
           <p className="text-sm text-stone-500">
             Save to Photos, then set as your lock screen.
           </p>
-          <button className="button secondary w-full" onClick={onBack}>
-            <ArrowLeft size={16} /> Back to style & colors
-          </button>
+          <Button
+            variant="outline"
+            className="button secondary w-full"
+            onClick={onBack}
+          >
+            <ArrowLeft size={16} /> Back to customization
+          </Button>
         </div>
       </div>
       {fullscreen && (

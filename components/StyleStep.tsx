@@ -1,21 +1,21 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Palette,
-  Smartphone,
   Moon,
   Sun,
   ArrowRight,
   ArrowLeft,
   Check,
   Sparkles,
-  Calendar,
+  ChevronDown,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { ClassEntry, WallpaperSettings, DeviceId } from "@/lib/schema";
-import { DEVICES } from "@/lib/devices";
+import { ClassEntry, WallpaperSettings } from "@/lib/schema";
+import { DevicePicker } from "./DevicePicker";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
 import { WallpaperDetailsControls } from "./WallpaperDetailsControls";
 import { getSubjectLabel } from "@/lib/labels";
@@ -24,6 +24,9 @@ import { MobilePreviewSheet } from "./MobilePreviewSheet";
 import { PhonePreview } from "./PhonePreview";
 import { THEMES } from "@/lib/themes";
 import { getSubjectColor } from "@/lib/colors";
+
+// Display warm-to-cool hues without changing the default subject assignments.
+const SWATCH_ORDER = [6, 8, 2, 10, 1, 7, 5, 0, 11, 3, 9, 4] as const;
 
 interface StyleStepProps {
   classes: ClassEntry[];
@@ -61,7 +64,7 @@ export function StyleStep({
       <div className="space-y-8">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-stone-800">
-            Make it yours.
+            Customize your wallpaper
           </h2>
           <p className="text-xs text-stone-500">
             Choose a wallpaper theme, device, and colors.
@@ -72,7 +75,7 @@ export function StyleStep({
         <div className="space-y-3">
           <label className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
             <Palette className="w-3.5 h-3.5 text-blue-700" />
-            <span>Theme Preset</span>
+            <span>Wallpaper appearance</span>
           </label>
 
           <div className="grid grid-cols-2 gap-4">
@@ -162,81 +165,48 @@ export function StyleStep({
           </div>
         </div>
 
-        {/* 2. Device Model Selection */}
-        <div className="space-y-3">
-          <label className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
-            <Smartphone className="w-3.5 h-3.5 text-blue-700" />
-            <span>iPhone Model</span>
-          </label>
+        <DevicePicker settings={settings} onChange={onUpdateSettings} />
+        <details open className="advanced-settings">
+          <summary>
+            Schedule details and labels{" "}
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <WallpaperDetailsControls
+            classes={classes}
+            settings={settings}
+            onChange={onUpdateSettings}
+          />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {(Object.keys(DEVICES) as DeviceId[]).map((devId) => {
-              const dev = DEVICES[devId];
-              const isSelected = settings.device === devId;
-              return (
-                <button
-                  key={devId}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    onUpdateSettings({ ...settings, device: devId })
-                  }
-                  className={`p-3 rounded-2xl border text-center transition-all ${
-                    isSelected
-                      ? "bg-blue-800/15 border-blue-700 text-stone-800 shadow-sm"
-                      : "bg-white border-stone-200 text-stone-500 hover:text-stone-700 hover:border-stone-200"
-                  }`}
-                >
-                  <div className="text-xs font-bold truncate">{dev.name}</div>
-                  <div className="text-xs text-stone-500 font-mono mt-0.5">
-                    {dev.width}×{dev.height}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <WallpaperDetailsControls
-          classes={classes}
-          settings={settings}
-          onChange={onUpdateSettings}
-        />
-
-        {/* Weekend visibility */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 flex items-center justify-between">
-            <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-stone-800 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-blue-700" />
-                <span>Weekend Columns</span>
-              </div>
-              <p className="text-xs text-stone-500">
+          <label className="detail-control-row weekend-row">
+            <span>
+              Weekend columns
+              <small>
                 {settings.showWeekend === "auto"
-                  ? "Auto (shown if weekend class exists)"
+                  ? "Show when you have a weekend class"
                   : settings.showWeekend === "always"
-                    ? "Always (Mon–Sun)"
-                    : "Never (Mon–Fri)"}
-              </p>
-            </div>
-            <select
-              aria-label="Weekend columns"
-              value={settings.showWeekend}
-              onChange={(e) =>
-                onUpdateSettings({
-                  ...settings,
-                  showWeekend: e.target.value as "auto" | "always" | "never",
-                })
-              }
-              className="px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-blue-700"
-            >
-              <option value="auto">Auto</option>
-              <option value="never">Mon–Fri</option>
-              <option value="always">Mon–Sun</option>
-            </select>
-          </div>
-        </div>
-
+                    ? "Show Monday through Sunday"
+                    : "Show weekdays only"}
+              </small>
+            </span>
+            <span className="detail-select">
+              <select
+                aria-label="Weekend columns"
+                value={settings.showWeekend}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    ...settings,
+                    showWeekend: e.target.value as "auto" | "always" | "never",
+                  })
+                }
+              >
+                <option value="auto">Auto</option>
+                <option value="never">Mon–Fri</option>
+                <option value="always">Mon–Sun</option>
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          </label>
+        </details>
         {/* 4. Subject Color Customization (12 curated colors) */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -276,25 +246,26 @@ export function StyleStep({
                   </div>
 
                   {/* 12-color picker palette for this subject */}
-                  <div className="flex items-center gap-1 flex-wrap justify-end">
-                    {activeTheme.subjectColors.map((colorHex, cIdx) => (
-                      <button
-                        key={cIdx}
-                        type="button"
-                        onClick={() => onUpdateSubjectColor(subject, colorHex)}
-                        aria-label={`${subject}: color ${cIdx + 1}`}
-                        aria-pressed={
-                          currentColor.toLowerCase() === colorHex.toLowerCase()
-                        }
-                        className={`color-swatch w-6 h-6 rounded-full transition-transform hover:scale-125 ${
-                          currentColor.toLowerCase() === colorHex.toLowerCase()
-                            ? "ring-2 ring-stone-700 scale-110"
-                            : "opacity-75 hover:opacity-100"
-                        }`}
-                        style={{ backgroundColor: colorHex }}
-                        title={`Color ${cIdx + 1}`}
-                      />
-                    ))}
+                  <div className="subject-color-palette">
+                    {SWATCH_ORDER.map((cIdx) => {
+                      const colorHex = activeTheme.subjectColors[cIdx];
+                      return (
+                        <button
+                          key={cIdx}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSubjectColor(subject, colorHex)
+                          }
+                          aria-label={`${subject}: color ${cIdx + 1}`}
+                          aria-pressed={
+                            currentColor.toLowerCase() ===
+                            colorHex.toLowerCase()
+                          }
+                          className="color-swatch"
+                          style={{ backgroundColor: colorHex }}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -304,27 +275,38 @@ export function StyleStep({
 
         {/* Nav Actions */}
         <div className="step-actions">
-          <button type="button" onClick={onBack} className="button secondary">
+          <Button
+            variant="outline"
+            type="button"
+            onClick={onBack}
+            className="button secondary"
+          >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
-          </button>
+          </Button>
 
-          <button type="button" onClick={onContinue} className="button primary">
+          <Button
+            variant="default"
+            type="button"
+            onClick={onContinue}
+            className="button primary"
+          >
             <span>Preview Wallpaper</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
       {typeof document !== "undefined" &&
         createPortal(
           <div className="mobile-preview-trigger">
-            <button
+            <Button
+              variant="default"
               className="button primary"
               onClick={() => setPreviewOpen(true)}
               aria-haspopup="dialog"
             >
               View preview
-            </button>
+            </Button>
           </div>,
           document.body,
         )}
@@ -332,6 +314,7 @@ export function StyleStep({
         <MobilePreviewSheet onClose={() => setPreviewOpen(false)}>
           <div className="preview-panel">
             <PhonePreview
+              device={settings.device}
               theme={settings.theme}
               legacy={settings.device === "iphone-se"}
             >
@@ -356,6 +339,7 @@ export function StyleStep({
       <aside className="settings-preview">
         <div className="preview-panel">
           <PhonePreview
+            device={settings.device}
             theme={settings.theme}
             legacy={settings.device === "iphone-se"}
           >

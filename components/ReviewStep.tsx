@@ -1,6 +1,7 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -13,7 +14,7 @@ import {
   Calendar,
   Image as ImageIcon,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ClassEntry, Day } from "@/lib/schema";
 import { getSubjectColor } from "@/lib/colors";
 import { DAYS_ORDER } from "@/lib/time";
@@ -43,8 +44,19 @@ export function ReviewStep({
   onBack,
   onContinue,
 }: ReviewStepProps) {
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [showScrollbar, setShowScrollbar] = useState(false);
+  useEffect(() => () => clearTimeout(scrollTimer.current), []);
+  const revealScrollbar = () => {
+    clearTimeout(scrollTimer.current);
+    setShowScrollbar(true);
+    scrollTimer.current = setTimeout(() => setShowScrollbar(false), 850);
+  };
   const [editingEntry, setEditingEntry] = useState<ClassEntry | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [selectedDayFilter, setSelectedDayFilter] = useState<Day | "All">(
     "All",
   );
@@ -105,7 +117,8 @@ export function ReviewStep({
           </p>
         </div>
 
-        <button
+        <Button
+          variant="default"
           type="button"
           onClick={() => {
             setEditingEntry(null);
@@ -115,7 +128,7 @@ export function ReviewStep({
         >
           <Plus className="w-4 h-4" />
           <span>Add Class</span>
-        </button>
+        </Button>
       </div>
 
       {deletedEntries.length > 0 && (
@@ -126,7 +139,8 @@ export function ReviewStep({
           <span>
             Deleted {deletedEntries[deletedEntries.length - 1].subject}.
           </span>
-          <button
+          <Button
+            variant="outline"
             type="button"
             className="button secondary"
             onClick={() => {
@@ -138,15 +152,17 @@ export function ReviewStep({
             }}
           >
             Undo
-          </button>
+          </Button>
         </div>
       )}
 
       {sourceImage && (
-        <details className="rounded-2xl border border-stone-200 p-4 bg-stone-50">
+        <details className="original-timetable rounded-2xl border border-stone-200 p-4 bg-stone-50">
           <summary className="cursor-pointer text-sm font-semibold">
-            <span className="inline-flex items-center gap-2">
-              <ImageIcon size={16} /> Original timetable
+            <span className="original-timetable-arrow" aria-hidden="true">▸</span>
+            <ImageIcon size={16} aria-hidden="true" />
+            <span>
+              Original timetable
             </span>
           </summary>
           {/* Local preview of the original image. */}
@@ -164,13 +180,21 @@ export function ReviewStep({
           {classes.length > 0 && <p>Your existing schedule has been kept.</p>}
           <div className="flex flex-wrap gap-2 mt-3">
             {onRetry && (
-              <button className="button secondary" onClick={onRetry}>
+              <Button
+                variant="outline"
+                className="button secondary"
+                onClick={onRetry}
+              >
                 Try again
-              </button>
+              </Button>
             )}
-            <button className="button secondary" onClick={onBack}>
+            <Button
+              variant="outline"
+              className="button secondary"
+              onClick={onBack}
+            >
               Choose another image
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -192,9 +216,13 @@ export function ReviewStep({
               {w}
             </p>
           ))}
-          <button className="button secondary mt-3" onClick={onBack}>
+          <Button
+            variant="outline"
+            className="button secondary mt-3"
+            onClick={onBack}
+          >
             Choose another image
-          </button>
+          </Button>
         </div>
       )}
 
@@ -209,7 +237,13 @@ export function ReviewStep({
       )}
 
       {/* Day Filter Pills */}
-      <div className="filter-pills flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+      <div
+        className="filter-pills flex items-center gap-1.5 overflow-x-auto text-xs"
+        data-scrolling={showScrollbar}
+        onScroll={revealScrollbar}
+        onPointerEnter={revealScrollbar}
+        onFocusCapture={revealScrollbar}
+      >
         <button
           aria-pressed={selectedDayFilter === "All"}
           onClick={() => setSelectedDayFilter("All")}
@@ -252,130 +286,142 @@ export function ReviewStep({
       </div>
 
       {/* Class List */}
-      <div className="space-y-2.5">
+      <motion.div
+        key={selectedDayFilter}
+        className="relative"
+        initial={{ opacity: reduceMotion ? 1 : 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
+      >
         <AnimatePresence initial={false}>
-          {filteredClasses.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-stone-200 rounded-3xl space-y-3 bg-white">
-              <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
-              <p className="text-sm font-medium text-stone-500">
-                No classes{" "}
-                {selectedDayFilter === "All"
-                  ? "added yet"
-                  : `on ${selectedDayFilter}`}
-                .
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingEntry(null);
-                  setIsModalOpen(true);
-                }}
-                className="text-xs text-blue-700 hover:underline"
-              >
-                {selectedDayFilter === "All"
-                  ? "+ Add your first class"
-                  : `Add a class on ${{ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[selectedDayFilter]}`}
-              </button>
-            </div>
-          ) : (
-            filteredClasses.map((item) => (
-              <motion.div
-                key={item.id}
-                layout
-                transition={{
-                  layout: { type: "spring", stiffness: 450, damping: 38 },
-                  opacity: { duration: 0.18 },
-                }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="class-row p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 hover:border-stone-200 transition-colors flex items-center justify-between gap-3 group"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-2.5 h-10 rounded-full flex-shrink-0"
-                    style={{
-                      backgroundColor:
-                        item.color ||
-                        getSubjectColor(
-                          item.subject,
-                          "light",
-                          Array.from(
-                            new Set(classes.map((c) => c.subject)),
-                          ).indexOf(item.subject),
-                        ),
-                    }}
-                  />
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-stone-800 truncate">
-                      {item.subject}
-                    </h4>
-                    {conflictingIds.has(item.id) && (
-                      <span className="text-xs text-amber-800">
-                        Time conflict
+        {filteredClasses.length === 0 ? (
+          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: reduceMotion ? 0 : 0.18 }} className="text-center py-12 border border-dashed border-stone-200 rounded-3xl space-y-3 bg-white">
+            <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
+            <p className="text-sm font-medium text-stone-500">
+              No classes{" "}
+              {selectedDayFilter === "All"
+                ? "added yet"
+                : `on ${selectedDayFilter}`}
+              .
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingEntry(null);
+                setIsModalOpen(true);
+              }}
+              className="text-xs text-blue-700 hover:underline"
+            >
+              {selectedDayFilter === "All"
+                ? "+ Add your first class"
+                : `Add a class on ${{ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[selectedDayFilter]}`}
+            </button>
+          </motion.div>
+        ) : (
+          filteredClasses.map((item) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, height: 0, paddingBottom: 0 }}
+              animate={{ opacity: 1, height: "auto", paddingBottom: 10 }}
+              exit={{ opacity: 0, height: 0, paddingBottom: 0, scale: 0.98, pointerEvents: "none" }}
+              transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1], opacity: { duration: reduceMotion ? 0 : 0.14 } }}
+              style={{ overflow: "hidden", transformOrigin: "center top" }}
+            >
+            <div
+              className="class-row p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 hover:border-stone-200 transition-colors flex items-center justify-between gap-3 group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-2.5 h-10 rounded-full flex-shrink-0"
+                  style={{
+                    backgroundColor:
+                      item.color ||
+                      getSubjectColor(
+                        item.subject,
+                        "light",
+                        Array.from(
+                          new Set(classes.map((c) => c.subject)),
+                        ).indexOf(item.subject),
+                      ),
+                  }}
+                />
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-stone-800 truncate">
+                    {item.subject}
+                  </h4>
+                  {conflictingIds.has(item.id) && (
+                    <span className="text-xs text-amber-800">
+                      Time conflict
+                    </span>
+                  )}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 mt-0.5">
+                    <span className="font-semibold text-blue-700">
+                      {item.day}
+                    </span>
+                    <span className="flex items-center gap-1 font-mono text-stone-600">
+                      <Clock className="w-3 h-3 text-stone-500" />
+                      {item.start} – {item.end}
+                    </span>
+                    {item.room && (
+                      <span className="flex items-center gap-1 text-stone-500">
+                        <MapPin className="w-3 h-3 text-stone-500" />
+                        {item.room}
                       </span>
                     )}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 mt-0.5">
-                      <span className="font-semibold text-blue-700">
-                        {item.day}
-                      </span>
-                      <span className="flex items-center gap-1 font-mono text-stone-600">
-                        <Clock className="w-3 h-3 text-stone-500" />
-                        {item.start} – {item.end}
-                      </span>
-                      {item.room && (
-                        <span className="flex items-center gap-1 text-stone-500">
-                          <MapPin className="w-3 h-3 text-stone-500" />
-                          {item.room}
-                        </span>
-                      )}
-                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <button
-                    onClick={() => {
-                      setEditingEntry(item);
-                      setIsModalOpen(true);
-                    }}
-                    className="class-action p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-800 transition-colors"
-                    title="Edit Class"
-                    aria-label={`Edit ${item.subject}`}
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(item.id)}
-                    className="class-action delete-action p-2 rounded-lg bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-400 transition-colors"
-                    title="Delete Class"
-                    aria-label={`Delete ${item.subject}`}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </motion.div>
-            ))
-          )}
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  onClick={() => {
+                    setEditingEntry(item);
+                    setIsModalOpen(true);
+                  }}
+                  className="class-action p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-800 transition-colors"
+                  title="Edit Class"
+                  aria-label={`Edit ${item.subject}`}
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => handleDelete(item.id)}
+                  className="class-action delete-action p-2 rounded-lg bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-400 transition-colors"
+                  title="Delete Class"
+                  aria-label={`Delete ${item.subject}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            </motion.div>
+          ))
+        )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
       {/* Nav Actions */}
       <div className="step-actions">
-        <button type="button" onClick={onBack} className="button secondary">
+        <Button
+          variant="outline"
+          type="button"
+          onClick={onBack}
+          className="button secondary"
+        >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="default"
           type="button"
           disabled={classes.length === 0}
           onClick={onContinue}
           className="button primary"
         >
-          <span>Continue to Style</span>
+          <span>Customize wallpaper</span>
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Modal dialog */}

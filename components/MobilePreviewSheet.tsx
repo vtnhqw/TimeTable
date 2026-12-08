@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
@@ -54,14 +55,15 @@ export function MobilePreviewSheet({
     >
       <header>
         <h2 id="mobile-preview-title">Live wallpaper preview</h2>
-        <button
-          className="button secondary"
+        <Button
+          variant="outline"
+          className="button secondary close-button"
           autoFocus
           onClick={onClose}
           aria-label="Close preview"
         >
           <X size={20} />
-        </button>
+        </Button>
       </header>
       <div className="mobile-preview-content">{children}</div>
     </dialog>

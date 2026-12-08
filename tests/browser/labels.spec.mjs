@@ -37,7 +37,7 @@ async function enterPreview(page) {
   await page
     .getByRole("button", { name: "Back to review", exact: true })
     .click();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   await page.getByRole("button", { name: "Preview Wallpaper" }).click();
   await page.getByText("Adjust wallpaper", { exact: true }).click();
 }
@@ -86,7 +86,7 @@ test("preview options update wallpaper pixels, share state with Style and persis
   expect(
     `data:image/png;base64,${Buffer.concat(chunks).toString("base64")}`,
   ).toBe(selected);
-  await page.getByRole("button", { name: "Back to style & colors" }).click();
+  await page.getByRole("button", { name: "Back to customization" }).click();
   await expect(page.getByRole("radio", { name: /^Initials / })).toBeChecked();
   await expect(
     page.getByRole("switch", { name: /Show locations/ }),
@@ -167,7 +167,7 @@ test("subjects differing only by course code remain identifiable when customizin
   await page
     .getByRole("button", { name: "Back to review", exact: true })
     .click();
-  await page.getByRole("button", { name: "Continue to Style" }).click();
+  await page.getByRole("button", { name: "Customize wallpaper" }).click();
   await page.getByText("Customize names", { exact: true }).click();
   await expect(
     page.getByRole("group", { name: "Math (MATH101)", exact: true }),

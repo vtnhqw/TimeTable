@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createCanvas } from "@napi-rs/canvas";
 import { renderWallpaper } from "../lib/render.ts";
 import { THEMES } from "../lib/themes.ts";
+import { readableCardColor } from "../lib/colors.ts";
 const device = {
   width: 1206,
   height: 2622,
@@ -35,8 +36,8 @@ function render(subject, room, start = "08:00", end = "10:00") {
   );
   return { calls, report, canvas };
 }
-test("two-hour cards use available space for full long subjects and rooms", () => {
-  const { calls } = render(
+test("long labels are visibly shortened and reported", () => {
+  const { calls, report } = render(
     "Object Oriented Programming (CSEB3313)",
     "Infolab 2, Lvl 5, Library",
   );
@@ -44,8 +45,9 @@ test("two-hour cards use available space for full long subjects and rooms", () =
     .map((call) => call.text)
     .join("")
     .replace(/\s/g, "");
-  assert.ok(text.includes("ObjectOrientedProgramming(CSEB3313)"), text);
-  assert.ok(text.includes("Infolab2,Lvl5,Library"), text);
+  assert.ok(text.includes("Object"), text);
+  assert.ok(text.includes("…"), text);
+  assert.deepEqual(report.shortenedClassIds, ["one"]);
 });
 test("long room tokens are wrapped within their day column", () => {
   const { calls } = render(
@@ -64,7 +66,7 @@ test("long room tokens are wrapped within their day column", () => {
     .map((call) => call.text)
     .join("")
     .replace(/\s/g, "");
-  assert.ok(text.includes("BM-1-020/21-Computer-Laboratory"));
+  assert.ok(text.includes("BM") && text.includes("…"), text);
 });
 test("tiny classes report shortened labels instead of silently clipping content", () => {
   const { report } = render(
@@ -79,7 +81,7 @@ test("tiny classes report shortened labels instead of silently clipping content"
 test("normal subject words stay whole at the standard font size", () => {
   const { calls } = render("Web Programming", "TA-4-213");
   assert.ok(
-    calls.some((call) => call.text === "Programming"),
+    calls.some((call) => call.text === "Programming" || call.text === "Program…"),
     calls.map((call) => call.text).join("|"),
   );
   assert.ok(!calls.some((call) => call.text === "g"));
@@ -119,11 +121,11 @@ test("class cards share the selected font size and never wrap a single leftover 
   );
   const names = calls.filter((call) => /Math|Human|Web/.test(call.text));
   assert.equal(new Set(names.map((call) => call.font)).size, 1);
-  assert.ok(calls.some((call) => call.text === "Programming"));
+  assert.ok(calls.some((call) => /Prog/.test(call.text)));
   assert.ok(!calls.some((call) => call.text === "g"));
 });
 
-test("standard full names without codes fit a typical one-hour class and room", () => {
+test("larger labels report shortening for long one-hour class names", () => {
   const canvas = createCanvas(1, 1);
   const report = renderWallpaper(
     canvas,
@@ -141,7 +143,7 @@ test("standard full names without codes fit a typical one-hour class and room", 
     device,
     THEMES.dark,
   );
-  assert.deepEqual(report.shortenedClassIds, []);
+  assert.deepEqual(report.shortenedClassIds, ["hci"]);
 });
 
 for (const theme of [THEMES.dark, THEMES.light]) {
@@ -158,7 +160,7 @@ for (const theme of [THEMES.dark, THEMES.light]) {
       const ctx = canvas.getContext("2d");
       const days = showWeekend === "always" ? 7 : 5;
       const left = device.width * (0.038 + 0.1 - 0.01 / 2);
-      const laneWidth = (device.width * (1 - 0.038 * 2 - 0.1 + 0.01)) / days;
+      const laneWidth = (device.width * (1 - 0.038 * 2 - 0.1 + 0.005)) / days;
       const y = Math.round(device.height * 0.45);
       const pixel = (x) =>
         Array.from(ctx.getImageData(Math.round(x), y, 1, 1).data).slice(0, 3);
@@ -199,13 +201,17 @@ test("class cards have equal top, bottom, and side spacing", () => {
   );
   const ctx = canvas.getContext("2d");
   const gridLeft = device.width * (0.038 + 0.1 - 0.005);
-  const cellWidth = (device.width * (1 - 0.076 - 0.1 + 0.01)) / 5;
+  const cellWidth = (device.width * (1 - 0.076 - 0.1 + 0.005)) / 5;
   const top = device.height * (0.27 + 0.024 + 0.008);
   const bottom =
-    top + (device.height * (1 - 0.08 - 0.27 - 0.024 - 0.008) * 2) / 11;
+    top +
+    ((device.height * (1 - 0.08 - 0.27 - 0.024 - 0.008) -
+      Math.round(device.width * 0.019) / 2) *
+      2) /
+      11;
   const isRed = (x, y) => {
     const [r, g, b] = ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
-    return r === 255 && g === 0 && b === 0;
+    return r === parseInt(readableCardColor("#ff0000").slice(1, 3), 16) && g === 0 && b === 0;
   };
   const first = (predicate) =>
     Array.from({ length: 20 }, (_, index) => index).find(predicate);

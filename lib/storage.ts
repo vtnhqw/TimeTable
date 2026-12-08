@@ -93,7 +93,14 @@ export function loadSettingsFromStorage(
 ): Partial<WallpaperSettings> | null {
   return load(
     STORAGE_KEY_SETTINGS,
-    WallpaperSettingsSchema.partial(),
+    WallpaperSettingsSchema.extend({
+      nameStyle: WallpaperSettingsSchema.shape.nameStyle.removeDefault(),
+      textSize: WallpaperSettingsSchema.shape.textSize.removeDefault(),
+      showCourseCodes:
+        WallpaperSettingsSchema.shape.showCourseCodes.removeDefault(),
+      subjectLabelOverrides:
+        WallpaperSettingsSchema.shape.subjectLabelOverrides.removeDefault(),
+    }).partial(),
     onStatus,
   );
 }

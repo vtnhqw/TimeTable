@@ -1,10 +1,11 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Minus, Plus, X } from "lucide-react";
 import { ClassEntry, WallpaperSettings } from "@/lib/schema";
-import { DEVICES } from "@/lib/devices";
+import { resolveDevice } from "@/lib/devices";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
 
 export function FullscreenWallpaperPreview({
@@ -22,7 +23,7 @@ export function FullscreenWallpaperPreview({
   const zoomFocus = useRef<{ x: number; y: number } | null>(null);
   const [fit, setFit] = useState(0.1);
   const [zoom, setZoom] = useState<number | null>(null);
-  const device = DEVICES[settings.device];
+  const device = resolveDevice(settings);
   const scale = zoom === null ? fit : Math.max(fit, zoom);
 
   useEffect(() => {
@@ -132,45 +133,56 @@ export function FullscreenWallpaperPreview({
               The image you’ll download · {device.width} × {device.height}
             </p>
           </div>
-          <button
-            className="button secondary"
+          <Button
+            variant="outline"
+            className="button secondary close-button"
             autoFocus
             aria-label="Close full screen preview"
             onClick={onClose}
           >
             <X size={20} />
-          </button>
+          </Button>
         </header>
         <div
           className="wallpaper-viewer-toolbar"
           role="group"
           aria-label="Wallpaper zoom controls"
         >
-          <button
+          <Button
+            variant="outline"
             className="button secondary"
             aria-label="Zoom out"
             disabled={scale <= fit}
             onClick={() => changeZoom(Math.max(fit, scale / 1.5))}
           >
             <Minus size={18} />
-          </button>
+          </Button>
           <output aria-live="polite" aria-label="Zoom level">
             {Math.round(scale * 100)}%
           </output>
-          <button
+          <Button
+            variant="outline"
             className="button secondary"
             aria-label="Zoom in"
             disabled={scale >= 2}
             onClick={() => changeZoom(Math.min(2, scale * 1.5))}
           >
             <Plus size={18} />
-          </button>
-          <button className="button secondary" onClick={fitToScreen}>
+          </Button>
+          <Button
+            variant="outline"
+            className="button secondary"
+            onClick={fitToScreen}
+          >
             Fit to screen
-          </button>
-          <button className="button secondary" onClick={() => changeZoom(1)}>
+          </Button>
+          <Button
+            variant="outline"
+            className="button secondary"
+            onClick={() => changeZoom(1)}
+          >
             100% zoom
-          </button>
+          </Button>
         </div>
         <div
           ref={stage}

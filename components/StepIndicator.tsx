@@ -1,4 +1,5 @@
 "use client";
+import { useLayoutEffect, useRef } from "react";
 import {
   Upload,
   ListChecks,
@@ -11,8 +12,8 @@ export type WizardStep =
   "upload" | "extracting" | "review" | "style" | "preview";
 const steps = [
   { id: "upload", label: "Upload", icon: Upload },
-  { id: "review", label: "Review", icon: ListChecks },
-  { id: "style", label: "Style", icon: Palette },
+  { id: "review", label: "Check classes", icon: ListChecks },
+  { id: "style", label: "Customize", icon: Palette },
   { id: "preview", label: "Download", icon: Download },
 ] as const;
 export function StepIndicator({
@@ -27,8 +28,23 @@ export function StepIndicator({
   const active = steps.findIndex(
     (s) => s.id === (currentStep === "extracting" ? "upload" : currentStep),
   );
+  const previous = useRef(active);
+  const movingLeft = active < previous.current;
+  useLayoutEffect(() => {
+    previous.current = active;
+  }, [active]);
   return (
     <nav className="stepper" aria-label="Wallpaper creation steps">
+      <span className="step-track" aria-hidden="true">
+        <span
+          className="step-glass"
+          data-left={movingLeft}
+          style={{
+            left: `calc(${active * 25}% + ${active}px)`,
+            right: `calc(${(3 - active) * 25}% + ${3 - active}px)`,
+          }}
+        />
+      </span>
       {steps.map((step, i) => {
         const Icon = i < active ? Check : step.icon;
         return (

@@ -20,10 +20,7 @@ export function ScheduleDetails({
       a.start.localeCompare(b.start),
   );
   return (
-    <details
-      className="schedule-details"
-      open={shortenedIds.length > 0 || undefined}
-    >
+    <details className="schedule-details">
       <summary>
         <span>Full schedule details</span>
         <ChevronDown size={16} aria-hidden="true" />

@@ -9,7 +9,7 @@ import {
   timeToMinutes,
   formatHourLabel,
 } from "./time.ts";
-import { getSubjectColor, getContrastingTextColor } from "./colors.ts";
+import { getSubjectColor, readableCardColor } from "./colors.ts";
 
 const SYSTEM_FONT_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif';
@@ -121,17 +121,25 @@ export function renderWallpaper(
   const timeGutterWidth = width * 0.1; // ~108px for "09:00" labels
   const headerHeight = height * 0.024; // ~62px for Mon, Tue etc.
   const headerGap = height * 0.008; // gap between header and grid
+  const timeFontScale = Math.round(width * 0.019);
+  // The last hour label is centered on the bottom grid line.
+  const timeLabelBottomSpace = timeFontScale / 2;
 
   const scheduleTop = topSafeY + headerHeight + headerGap;
-  const scheduleHeight = totalGridHeight - headerHeight - headerGap;
+  const scheduleHeight =
+    totalGridHeight - headerHeight - headerGap - timeLabelBottomSpace;
   const hourRowHeight = scheduleHeight / totalHours;
 
   const colGap = width * 0.01; // ~10px between day columns
-  const dayColumnsWidth = gridWidth - timeGutterWidth;
+  // Include the outer half-gap in the available width, not the card padding.
+  const dayColumnsWidth = gridWidth - timeGutterWidth - colGap / 2;
   const colWidth = (dayColumnsWidth - (days.length - 1) * colGap) / days.length;
 
   // 5. Draw Card Backdrop for the Timetable Grid (Apple glassmorphism card style)
-  const cardRadius = width * 0.028; // ~38px
+  const cornerUnit = Math.min(width, height);
+  const cardRadius = cornerUnit * 0.032;
+  const gridRadius = cornerUnit * 0.02;
+  const headerRadius = cornerUnit * 0.018;
   const cardPaddingTop = width * 0.014;
   const cardPaddingBottom = width * 0.014;
   const cardPaddingSide = width * 0.014;
@@ -171,7 +179,7 @@ export function renderWallpaper(
       topSafeY,
       headerPillW,
       headerPillH,
-      width * 0.014,
+      headerRadius,
     );
     ctx.fillStyle = theme.dayHeaderBg;
     ctx.fill();
@@ -183,8 +191,7 @@ export function renderWallpaper(
   });
 
   const gridLeft = sideMargin + timeGutterWidth - colGap / 2;
-  const gridRight = sideMargin + gridWidth + colGap / 2;
-  const gridRadius = width * 0.014;
+  const gridRight = sideMargin + gridWidth;
   ctx.save();
   ctx.beginPath();
   drawRoundedRect(
@@ -212,7 +219,6 @@ export function renderWallpaper(
   ctx.restore();
 
   // 7. Draw Horizontal Hour Grid Lines & Time Labels
-  const timeFontScale = Math.round(width * 0.019); // Secondary hierarchy for the time gutter
   ctx.font = `500 ${timeFontScale}px ${SYSTEM_FONT_STACK}`;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
@@ -233,16 +239,16 @@ export function renderWallpaper(
     if (h === 0 || h === totalHours) continue;
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = theme.gridLineColor;
+    ctx.strokeStyle = theme.timeLineColor;
     ctx.lineWidth = Math.max(1.5, width * 0.0015);
     ctx.setLineDash([]);
     ctx.moveTo(sideMargin + timeGutterWidth - colGap / 2, y);
-    ctx.lineTo(sideMargin + gridWidth + colGap / 2, y);
+    ctx.lineTo(gridRight, y);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 8. Day boundaries use the same solid grid rhythm as hour lines.
+  // Keep day boundaries more prominent than hour guides.
   ctx.save();
   ctx.strokeStyle = theme.gridLineColor;
   ctx.lineWidth = Math.max(1.5, width * 0.0015);
@@ -282,7 +288,7 @@ export function renderWallpaper(
   });
 
   // 10. Draw Classes
-  const classCornerRadius = width * 0.014; // ~22px rounded corners
+  const classCornerRadius = gridRadius - colGap / 2;
   const startTotalMinutes = startHour * 60;
 
   layoutClasses(classes).forEach(({ entry, lane, lanes }) => {
@@ -319,11 +325,11 @@ export function renderWallpaper(
     const blockW = laneWidth - laneGap;
 
     // Class fill color
-    const fillColor =
+    const fillColor = readableCardColor(
       entry.color ||
       subjectColorMap.get(entry.subject.trim()) ||
-      theme.subjectColors[0];
-    const textColor = getContrastingTextColor(fillColor);
+      theme.subjectColors[0]);
+    const textColor = "white";
 
     // A restrained neutral shadow keeps neighboring cards distinct.
     ctx.save();
@@ -341,8 +347,7 @@ export function renderWallpaper(
     ctx.save();
     ctx.beginPath();
     drawRoundedRect(ctx, blockX, blockY, blockW, blockH, classCornerRadius);
-    ctx.strokeStyle =
-      textColor === "black" ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.2)";
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
@@ -354,14 +359,18 @@ export function renderWallpaper(
     drawRoundedRect(ctx, blockX, blockY, blockW, blockH, classCornerRadius);
     ctx.clip();
 
-    const paddingX = Math.min(width * 0.011, blockW * 0.09);
-    const paddingY = Math.min(paddingX, blockH * 0.05);
+    // Use one inset on every edge. Only reduce it on very narrow or short cards.
+    const padding = Math.min(
+      Math.round(width * 0.009),
+      blockW / 8,
+      blockH / 16,
+    );
     const text = fitClassText(
       ctx,
       getSubjectLabel(entry.subject, settings),
       settings.showRooms ? (entry.room ?? "") : "",
-      blockW - paddingX * 2,
-      blockH - paddingY * 2,
+      blockW - padding * 2,
+      blockH - padding * 2,
       width,
       settings.textSize ?? "standard",
     );
@@ -370,18 +379,31 @@ export function renderWallpaper(
     ctx.textBaseline = "top";
     ctx.fillStyle = textColor;
     ctx.font = classFont(text.fontSize, 600);
-    let curY = blockY + paddingY;
+    let curY = blockY + padding;
     for (const line of text.subjectLines) {
-      ctx.fillText(line, blockX + paddingX, curY);
-      curY += text.fontSize * 1.2;
+      ctx.fillText(line, blockX + padding, curY);
+      curY += text.fontSize * SUBJECT_LEADING;
     }
     if (text.roomLines.length) {
-      curY += text.fontSize * 0.35;
+      curY += text.fontSize * DETAIL_GAP;
       ctx.font = classFont(text.roomFontSize, 500);
       ctx.fillStyle = textColor;
       for (const line of text.roomLines) {
-        ctx.fillText(line, blockX + paddingX, curY);
-        curY += text.roomFontSize * 1.25;
+        ctx.fillText(line, blockX + padding, curY);
+        curY += text.roomFontSize * DETAIL_LEADING;
+      }
+    }
+
+    if (text.complete && !entry.start.endsWith(":00")) {
+      const startLabel = entry.start.replace(/^0/, "");
+      ctx.font = classFont(text.roomFontSize, 500);
+      const timeY = curY + text.fontSize * DETAIL_GAP;
+      if (
+        timeY + text.roomFontSize * DETAIL_LEADING <=
+          blockY + blockH - padding &&
+        ctx.measureText(startLabel).width <= blockW - padding * 2
+      ) {
+        ctx.fillText(startLabel, blockX + padding, timeY);
       }
     }
 
@@ -391,7 +413,8 @@ export function renderWallpaper(
 }
 
 /**
- * Helper to draw rounded rectangle on canvas context.
+ * Apple-inspired continuous corners shared by frames, headers, and cards.
+ * A longer tangent than a circular arc gives a softer transition to each edge.
  */
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -401,16 +424,45 @@ function drawRoundedRect(
   h: number,
   r: number,
 ): void {
-  const radius = Math.min(r, w / 2, h / 2);
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  const tangent = radius * 0.7;
   ctx.moveTo(x + radius, y);
   ctx.lineTo(x + w - radius, y);
-  ctx.arcTo(x + w, y, x + w, y + radius, radius);
+  ctx.bezierCurveTo(
+    x + w - radius + tangent,
+    y,
+    x + w,
+    y + radius - tangent,
+    x + w,
+    y + radius,
+  );
   ctx.lineTo(x + w, y + h - radius);
-  ctx.arcTo(x + w, y + h, x + w - radius, y + h, radius);
+  ctx.bezierCurveTo(
+    x + w,
+    y + h - radius + tangent,
+    x + w - radius + tangent,
+    y + h,
+    x + w - radius,
+    y + h,
+  );
   ctx.lineTo(x + radius, y + h);
-  ctx.arcTo(x, y + h, x, y + h - radius, radius);
+  ctx.bezierCurveTo(
+    x + radius - tangent,
+    y + h,
+    x,
+    y + h - radius + tangent,
+    x,
+    y + h - radius,
+  );
   ctx.lineTo(x, y + radius);
-  ctx.arcTo(x, y, x + radius, y, radius);
+  ctx.bezierCurveTo(
+    x,
+    y + radius - tangent,
+    x + radius - tangent,
+    y,
+    x + radius,
+    y,
+  );
   ctx.closePath();
 }
 
@@ -469,6 +521,10 @@ function limitLines(
   });
 }
 
+const SUBJECT_LEADING = 1.16;
+const DETAIL_LEADING = 1.2;
+const DETAIL_GAP = 0.22;
+
 function fitClassText(
   ctx: CanvasRenderingContext2D,
   subject: string,
@@ -478,7 +534,7 @@ function fitClassText(
   canvasWidth: number,
   textSize: WallpaperSettings["textSize"],
 ) {
-  const scale = { small: 0.018, standard: 0.02, large: 0.023 }[textSize];
+  const scale = { small: 0.02, standard: 0.024, large: 0.028 }[textSize];
   const fontSize = Math.max(11, Math.round(canvasWidth * scale));
   const roomFontSize = Math.max(10, Math.round(fontSize * 0.82));
   ctx.font = classFont(fontSize, 600);
@@ -491,42 +547,40 @@ function fitClassText(
   const roomFits = roomLines.every(
     (line) => ctx.measureText(line).width <= width,
   );
-  const gap = roomLines.length ? fontSize * 0.35 : 0;
+  const gap = roomLines.length ? fontSize * DETAIL_GAP : 0;
   const totalHeight =
-    subjectLines.length * fontSize * 1.2 +
+    subjectLines.length * fontSize * SUBJECT_LEADING +
     gap +
-    roomLines.length * roomFontSize * 1.25;
+    roomLines.length * roomFontSize * DETAIL_LEADING;
   if (
     width > 0 &&
     subjectLines.length &&
     subjectFits &&
     roomFits &&
+    subjectLines.length <= 3 &&
+    roomLines.length <= 1 &&
     totalHeight <= height
   ) {
     return { subjectLines, roomLines, fontSize, roomFontSize, complete: true };
   }
   // Keep a stable font size across the timetable; explicit shortening is reported.
+  const subjectCount = Math.min(
+    3,
+    subjectLines.length,
+    Math.max(0, Math.floor(height / (fontSize * SUBJECT_LEADING))),
+  );
+  const remainingHeight =
+    height - subjectCount * fontSize * SUBJECT_LEADING - gap;
   const roomCount = Math.max(
     0,
-    Math.min(
-      2,
-      roomLines.length,
-      Math.floor((height - fontSize * 1.2 - gap) / (roomFontSize * 1.25)),
-    ),
-  );
-  const subjectCount = Math.max(
-    0,
-    Math.floor(
-      (height - (roomCount ? gap : 0) - roomCount * roomFontSize * 1.25) /
-        (fontSize * 1.2),
-    ),
+    Math.floor(remainingHeight / (roomFontSize * DETAIL_LEADING)),
   );
   ctx.font = classFont(fontSize, 600);
   const shortSubject = limitLines(ctx, subjectLines, subjectCount, width);
   ctx.font = classFont(roomFontSize, 500);
   return {
     subjectLines: shortSubject,
-    roomLines: limitLines(ctx, roomLines, roomCount, width),
+    roomLines: limitLines(ctx, roomLines, Math.min(1, roomCount), width),
     fontSize,
     roomFontSize,
     complete: false,

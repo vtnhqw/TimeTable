@@ -24,8 +24,8 @@ test("Upload keeps the editor navigation and existing schedule available", async
     page.getByRole("button", { name: "Edit Calculus II", exact: true }),
   ).toBeVisible();
   for (const [step, heading] of [
-    ["Style", "Make it yours."],
-    ["Download", "Your week, to go."],
+    ["Customize", "Customize your wallpaper"],
+    ["Download", "Download your wallpaper"],
   ]) {
     await nav.getByRole("button", { name: /Upload/ }).click();
     await nav.getByRole("button", { name: new RegExp(step) }).click();
