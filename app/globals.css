@@ -1466,6 +1466,30 @@ h1 span {
 .class-row .class-action:active:not(:disabled) {
   transform: scale(0.94);
 }
+.original-timetable > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.original-timetable > summary::-webkit-details-marker {
+  display: none;
+}
+.original-timetable > summary svg {
+  flex-shrink: 0;
+}
+.original-timetable-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 16px;
+  line-height: 1;
+}
+.original-timetable[open] > summary .original-timetable-arrow {
+  transform: rotate(90deg);
+}
+
 .schedule-details {
   margin-top: 18px;
   border: 1px solid var(--line);
@@ -2078,6 +2102,35 @@ h1 span {
 }
 .download-adjustments .wallpaper-controls {
   border: 0;
+}
+.wallpaper-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.wallpaper-theme-options {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.wallpaper-theme-options .label-style-option > span {
+  min-height: 32px;
+  padding: 5px 14px;
+  border-color: transparent;
+  border-radius: 7px;
+  background: transparent;
+  line-height: 20px;
+}
+.wallpaper-theme-options .label-style-option input:checked + span {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 /* Shared action sizing and spacing across all creation steps. */

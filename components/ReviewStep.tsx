@@ -157,10 +157,12 @@ export function ReviewStep({
       )}
 
       {sourceImage && (
-        <details className="rounded-2xl border border-stone-200 p-4 bg-stone-50">
+        <details className="original-timetable rounded-2xl border border-stone-200 p-4 bg-stone-50">
           <summary className="cursor-pointer text-sm font-semibold">
-            <span className="inline-flex items-center gap-2">
-              <ImageIcon size={16} /> Original timetable
+            <span className="original-timetable-arrow" aria-hidden="true">▸</span>
+            <ImageIcon size={16} aria-hidden="true" />
+            <span>
+              Original timetable
             </span>
           </summary>
           {/* Local preview of the original image. */}

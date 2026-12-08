@@ -9,8 +9,6 @@ import {
   Eye,
   EyeOff,
   Check,
-  Sun,
-  Moon,
   Image,
 } from "lucide-react";
 import { ClassEntry, WallpaperSettings } from "@/lib/schema";
@@ -80,20 +78,6 @@ export function PreviewStep({
             onClick={() => setOverlay(!overlay)}
           >
             {overlay ? <Eye size={16} /> : <EyeOff size={16} />} Clock preview
-          </Button>
-          <Button
-            variant="outline"
-            className="button secondary"
-            aria-label="Switch wallpaper theme"
-            onClick={() => {
-              setSuccess(false);
-              onUpdateSettings({
-                ...settings,
-                theme: settings.theme === "dark" ? "light" : "dark",
-              });
-            }}
-          >
-            {settings.theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
           </Button>
         </div>
       </div>
@@ -183,6 +167,26 @@ export function PreviewStep({
             <summary>
               Adjust wallpaper <ChevronDown size={16} aria-hidden="true" />
             </summary>
+            <div className="wallpaper-theme-row" role="group" aria-label="Wallpaper theme">
+              <span>Theme</span>
+              <div className="wallpaper-theme-options">
+                {(["light", "dark"] as const).map((theme) => (
+                  <label key={theme} className="label-style-option">
+                    <input
+                      type="radio"
+                      name="preview-wallpaper-theme"
+                      value={theme}
+                      checked={settings.theme === theme}
+                      onChange={() => {
+                        setSuccess(false);
+                        onUpdateSettings({ ...settings, theme });
+                      }}
+                    />
+                    <span>{theme === "light" ? "Light" : "Dark"}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
             <WallpaperDetailsControls
               classes={classes}
               settings={settings}
