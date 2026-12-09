@@ -103,7 +103,6 @@ export const DEVICES = {
   universal: preset("universal", "Universal", 1080, 2400),
 };
 export type DeviceConfig = (typeof DEVICES)[keyof typeof DEVICES];
-export const DEFAULT_DEVICE = "iphone-16-pro";
 export function resolveDevice(settings: WallpaperSettings) {
   const device = DEVICES[settings.device];
   return settings.device === "universal" && settings.customSize

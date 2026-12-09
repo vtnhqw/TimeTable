@@ -227,13 +227,13 @@ export default function Home() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${currentStep === "upload" ? "welcome-shell" : ""}`}>
       <Navbar onReset={handleReset} hasData={classes.length > 0} />
 
       <main className="main-shell">
-        {saveStatus && (
+        {saveStatus && saveStatus !== "saved" && (
           <div
-            className={`save-status ${saveStatus === "saved" ? "save-status-compact" : ""}`}
+            className="save-status"
             data-save={saveStatus}
             role="status"
           >
@@ -241,12 +241,9 @@ export default function Home() {
               <span>
                 {saveStatus === "unsaved"
                   ? "Changes are not saved. Keep this page open to avoid losing them."
-                  : saveStatus === "temporary"
-                    ? "Saved for this tab only. Closing it may lose your changes."
-                    : "Saved in this browser"}
+                  : "Saved for this tab only. Closing it may lose your changes."}
               </span>
             </div>
-            {saveStatus && saveStatus !== "saved" && (
               <button
                 className="button secondary"
                 onClick={() => {
@@ -257,7 +254,6 @@ export default function Home() {
               >
                 Retry saving
               </button>
-            )}
           </div>
         )}
         {currentStep !== "extracting" && (

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Minus, Plus, X } from "lucide-react";
+import { Minus, Plus, X, Scan, ImageIcon } from "lucide-react";
 import { ClassEntry, WallpaperSettings } from "@/lib/schema";
 import { resolveDevice } from "@/lib/devices";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
@@ -126,12 +126,16 @@ export function FullscreenWallpaperPreview({
       }}
     >
       <div className="wallpaper-viewer-layout">
+        <div className="wallpaper-viewer-topbar">
         <header className="wallpaper-viewer-header">
-          <div>
+          <div className="wallpaper-viewer-title-group">
+            <span className="wallpaper-viewer-mark" aria-hidden="true"><ImageIcon size={21} /></span>
+            <div>
             <h2 id="wallpaper-viewer-title">Wallpaper preview</h2>
             <p>
-              The image you’ll download · {device.width} × {device.height}
+              PNG · {device.width} × {device.height} px
             </p>
+            </div>
           </div>
           <Button
             variant="outline"
@@ -172,17 +176,20 @@ export function FullscreenWallpaperPreview({
           <Button
             variant="outline"
             className="button secondary"
+            aria-pressed={zoom === null}
             onClick={fitToScreen}
           >
-            Fit to screen
+            <Scan size={16} aria-hidden="true" /> Fit to screen
           </Button>
           <Button
             variant="outline"
             className="button secondary"
+            aria-pressed={zoom !== null && scale === 1}
             onClick={() => changeZoom(1)}
           >
             100% zoom
           </Button>
+        </div>
         </div>
         <div
           ref={stage}
@@ -194,6 +201,7 @@ export function FullscreenWallpaperPreview({
           <div className="wallpaper-viewer-image-area">
             <div
               ref={image}
+              className="wallpaper-viewer-image"
               style={{
                 width: device.width * scale,
                 height: device.height * scale,
@@ -207,9 +215,10 @@ export function FullscreenWallpaperPreview({
             </div>
           </div>
         </div>
-        <p className="wallpaper-viewer-help">
-          Zoom in for details. Swipe or scroll to explore the image.
-        </p>
+        <footer className="wallpaper-viewer-help">
+          <span>Zoom in for details. Swipe or scroll to explore the image.</span>
+          <span className="wallpaper-viewer-escape"><kbd>Esc</kbd> to close</span>
+        </footer>
       </div>
     </dialog>,
     document.body,

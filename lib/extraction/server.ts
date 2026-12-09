@@ -1,3 +1,4 @@
+import { BodyTooLargeError, readBoundedBody } from "./body.ts";
 import { z } from "zod";
 import { ClassEntrySchema, type ExtractionResult } from "../schema.ts";
 
@@ -129,27 +130,20 @@ export async function handleExtraction(
     );
   let form: FormData;
   try {
-    const reader = request.body?.getReader();
-    if (!reader) return failure("Choose an image to upload.", 400);
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_BODY) {
-        await reader.cancel();
-        return failure(
-          "The prepared image is too large. Crop it and try again.",
-          413,
-        );
-      }
-      chunks.push(value);
-    }
-    form = await new Response(Buffer.concat(chunks), {
+    const bytes = await readBoundedBody(
+      request.body,
+      MAX_BODY,
+      AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
+    );
+    form = await new Response(new Uint8Array(bytes), {
       headers: { "Content-Type": request.headers.get("content-type")! },
     }).formData();
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyTooLargeError)
+      return failure(
+        "The prepared image is too large. Crop it and try again.",
+        413,
+      );
     return failure(
       "The upload could not be read. Choose the image again.",
       400,
@@ -172,6 +166,7 @@ export async function handleExtraction(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
+        redirect: "error",
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -221,7 +216,12 @@ export async function handleExtraction(
         502,
       );
     }
-    const payload = await response.json();
+    const responseBytes = await readBoundedBody(
+      response.body,
+      2 * 1024 * 1024,
+      controller.signal,
+    );
+    const payload = JSON.parse(responseBytes.toString("utf8"));
     const candidate = payload.candidates?.[0];
     if (candidate?.finishReason !== "STOP")
       return failure(

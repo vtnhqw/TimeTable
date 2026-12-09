@@ -112,3 +112,21 @@ test("cross-origin upload is rejected", async () => {
   const response = await api.handleExtraction(r, { apiKey: "test" });
   assert.equal(response.status, 403);
 });
+test("oversized provider response is rejected without exposing its body", async () => {
+  const response = await api.handleExtraction(request(), {
+    apiKey: "test",
+    fetch: async () => new Response("x".repeat(2 * 1024 * 1024 + 1)),
+  });
+  assert.equal(response.status, 502);
+  assert.ok((await response.text()).length < 500);
+});
+test("provider requests disallow redirects carrying the API key", async () => {
+  const response = await api.handleExtraction(request(), {
+    apiKey: "test",
+    fetch: async (_url, init) => {
+      assert.equal(init.redirect, "error");
+      return provider({ classes: [entry], warnings: [] })();
+    },
+  });
+  assert.equal(response.status, 200);
+});
