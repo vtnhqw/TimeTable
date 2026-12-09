@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Upload,
   ArrowUpRight,
@@ -10,6 +11,7 @@ import {
   Play,
   ImagePlus,
   Maximize2,
+  LockKeyhole,
 } from "lucide-react";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
 import { PhonePreview } from "./PhonePreview";
@@ -55,6 +57,21 @@ export function UploadStep({
     setError(message ?? "");
     if (!message) onImageSelected(file);
   }
+  useEffect(() => {
+    function handlePaste(event: ClipboardEvent) {
+      const target = event.target;
+      if (target instanceof HTMLElement &&
+          (target.closest("input, textarea, [contenteditable='true'], [role='dialog']") || previewOpen)) return;
+      const file = Array.from(event.clipboardData?.files ?? []).find(file => file.type.startsWith("image/"));
+      if (!file) return;
+      event.preventDefault();
+      const message = validateImageFile(file);
+      setError(message ?? "");
+      if (!message) onImageSelected(file);
+    }
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [onImageSelected, previewOpen]);
   return (
     <div className="upload-layout">
       <Card className="upload-content">
@@ -80,8 +97,8 @@ export function UploadStep({
           <>
             <h1>Turn your timetable into a wallpaper</h1>
             <p className="hero-description">
-              Upload a timetable image, check your classes, then personalize
-              your lock screen.
+              Upload a screenshot or photo. Review your classes, then customize
+              your wallpaper.
             </p>
           </>
         )}
@@ -91,7 +108,9 @@ export function UploadStep({
             e.preventDefault();
             setDrag(true);
           }}
-          onDragLeave={() => setDrag(false)}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);
+          }}
           onDrop={(e) => {
             e.preventDefault();
             setDrag(false);
@@ -114,7 +133,8 @@ export function UploadStep({
           <span className="upload-icon">
             <ImagePlus size={25} />
           </span>
-          <h2>Drop your timetable</h2>
+          <h2>Drop your timetable here</h2>
+          <p className="paste-hint">Or paste an image with Ctrl+V / ⌘V</p>
           <Button
             variant="default"
             className="button primary"
@@ -151,7 +171,7 @@ export function UploadStep({
             </Button>
           )}
         </div>
-        <p className="privacy-note">Images are processed by Google Gemini.</p>
+        <p className="privacy-note"><LockKeyhole size={16} aria-hidden="true" /><span>Your image is sent to Google Gemini to identify your classes. You can review and edit the results.<br /><Link href="/guide#setup">Use your own API key →</Link></span></p>
       </Card>
       <aside className="showcase" aria-label="iPhone lock screen preview">
         <div className="showcase-heading showcase-preview-heading">
