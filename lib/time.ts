@@ -20,15 +20,6 @@ export function timeToMinutes(timeStr: string): number {
 }
 
 /**
- * Converts minutes from 00:00 to "HH:mm".
- */
-export function minutesToTime(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
-}
-
-/**
  * Formats "09:00" to "9:00 AM" or "9:00" depending on 12h / 24h.
  */
 export function formatHourLabel(hour: number): string {

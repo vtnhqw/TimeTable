@@ -9,9 +9,11 @@ import {
   PenLine,
   Play,
   ImagePlus,
+  Maximize2,
 } from "lucide-react";
 import { WallpaperPreviewCanvas } from "./WallpaperPreviewCanvas";
 import { PhonePreview } from "./PhonePreview";
+import { FullscreenWallpaperPreview } from "./FullscreenWallpaperPreview";
 import { useWebsiteTheme } from "./WebsiteTheme";
 import { IMAGE_ACCEPT, validateImageFile } from "@/lib/extraction/upload";
 import { DEFAULT_SETTINGS } from "@/lib/settings";
@@ -36,6 +38,18 @@ export function UploadStep({
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState("");
   const { theme } = useWebsiteTheme();
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const previewClasses = onKeepEditing ? classes : SAMPLE_CLASSES;
+  const previewSettings: WallpaperSettings = onKeepEditing
+    ? settings
+    : {
+        ...DEFAULT_SETTINGS,
+        device: "iphone-16-pro",
+        theme,
+        showRooms: true,
+        showWeekend: "auto",
+        timeRange: "auto",
+      };
   function handleFile(file: File) {
     const message = validateImageFile(file);
     setError(message ?? "");
@@ -140,29 +154,32 @@ export function UploadStep({
         <p className="privacy-note">Images are processed by Google Gemini.</p>
       </Card>
       <aside className="showcase" aria-label="iPhone lock screen preview">
-        <div className="showcase-heading">
+        <div className="showcase-heading showcase-preview-heading">
           <h2>{onKeepEditing ? "Your wallpaper" : "Sample wallpaper"}</h2>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={
+              onKeepEditing
+                ? "Preview your wallpaper"
+                : "Preview sample wallpaper"
+            }
+            title="Full-size preview"
+            aria-haspopup="dialog"
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Maximize2 size={18} aria-hidden="true" />
+          </button>
         </div>
         <div className="phone-stage">
           <PhonePreview
-            device={settings.device}
-            theme={onKeepEditing ? settings.theme : theme}
+            device={previewSettings.device}
+            theme={previewSettings.theme}
             legacy={Boolean(onKeepEditing) && settings.device === "iphone-se"}
           >
             <WallpaperPreviewCanvas
-              classes={onKeepEditing ? classes : SAMPLE_CLASSES}
-              settings={
-                onKeepEditing
-                  ? settings
-                  : {
-                      ...DEFAULT_SETTINGS,
-                      device: "iphone-16-pro",
-                      theme,
-                      showRooms: true,
-                      showWeekend: "auto",
-                      timeRange: "auto",
-                    }
-              }
+              classes={previewClasses}
+              settings={previewSettings}
               className="block w-full h-auto"
             />
           </PhonePreview>
@@ -171,6 +188,13 @@ export function UploadStep({
           <span /> A little more organized.
         </span>
       </aside>
+      {previewOpen && (
+        <FullscreenWallpaperPreview
+          classes={previewClasses}
+          settings={previewSettings}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 }

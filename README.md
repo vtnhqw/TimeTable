@@ -1,71 +1,122 @@
 # Timetable Wallpaper
 
-Turn a timetable image into an editable schedule and a phone wallpaper. Includes a warm neutral and green interface, Lucide icons, class editing, color customization, and PNG export.
+Turn a timetable image into an editable schedule and a phone wallpaper. Review classes, customize colors and labels, preview your device, and download a PNG.
 
-## Add your API key
+**Found this useful? [Give TimeTable a ⭐ on GitHub](https://github.com/vtnhqw/TimeTable).**
 
-A `.env.local` file is ready in the project root. Open it and set:
+## Using the app
+
+1. Upload a clear timetable image, try the sample, or enter classes manually.
+2. Check every day, time, subject and room. AI can misread images; correct missing or incorrect classes.
+3. Choose your device, wallpaper colors, theme and labels.
+4. Download the PNG, save to Photos and set it as your lock screen. The preview clock is not part of the exported image.
+
+The header’s **Guide** button opens `/guide` in the same tab. Back to studio restores saved classes and settings; the original image may need to be uploaded again. Website light/dark mode is separate from the exported wallpaper theme. Change the latter in customization or **Adjust wallpaper**.
+
+**No API key is needed for manual entry, samples, customization or PNG export.** Gemini is used only for image reading.
+
+## Run your own copy
+
+Install [Node.js](https://nodejs.org/en/download) 22.6 or newer and [Git](https://git-scm.com/downloads).
+
+A **fork** is your own GitHub copy. A **clone** downloads the code onto your computer. You can clone this repository directly for local use. Fork first if you want your own repository for changes or deployment, then replace `vtnhqw` below with your username.
+
+```sh
+git clone https://github.com/vtnhqw/TimeTable.git
+cd TimeTable
+npm install
+```
+
+Duplicate `.env.example` as `.env.local` in the project root:
+
+```sh
+# macOS / Linux
+cp .env.example .env.local
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env.local
+```
+
+Add your key using the instructions below, or leave it empty for manual entry. Start the app:
+
+```sh
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). Keep the terminal running; Ctrl+C stops it.
+
+## Gemini API setup
+
+Gemini is currently the only supported provider. An OpenAI, Claude or other provider key cannot be substituted. On a hosted copy, image extraction uses that deployment’s key. To use your own key, run or deploy your own copy; the public interface has no API-key input.
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/api-keys).
+2. Edit `.env.local`:
 
 ```dotenv
 GEMINI_API_KEY=your_real_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-Get a key at https://aistudio.google.com/api-keys. Never prefix this key with `NEXT_PUBLIC_`. `.env.local` is ignored by Git. `.env.example` is a shareable blank template. If deploying, set these variables in your host's server environment settings instead. Restart the server after changing configuration.
+3. Save and restart the development server.
+
+Use an image-capable model supporting structured JSON. Check [available models](https://ai.google.dev/gemini-api/docs/models), access, quotas and billing for your project. Free-tier availability and limits vary; do not assume unlimited use.
+
+Keep the key server-only. Never prefix it with `NEXT_PUBLIC_`, commit `.env.local`, or include a key in screenshots or issues. `.env.local` is ignored by Git; `.env.example` is the shareable blank template. See [Google’s API key guidance](https://ai.google.dev/gemini-api/docs/api-key).
+
+## Deploy your copy
+
+Use a host supporting a Next.js Node server, not a static-only export. Configure `GEMINI_API_KEY` and `GEMINI_MODEL` in the host’s server environment settings, then deploy or redeploy. Do not upload `.env.local`.
 
 ```sh
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. API setup is server-only and is never shown on the customer page. If extraction is unavailable, customers see a short retry/manual-entry message. Manual entry, the sample schedule, styling, and export work without a key. Google's free tier has model-specific limits; verify your project's quota and model access in AI Studio.
-
-## How extraction works
-
-The browser validates and decodes the image, preserves the full image, and converts it to JPEG with bounded dimensions (4096 pixels per side, at most 6 million pixels). PNG, JPEG, WebP, AVIF, GIF and BMP inputs up to 20 MB are accepted when supported by the browser. Animated images use one frame. Export HEIC/PDF to an image first.
-
-`POST /api/extract` sends the prepared image to Gemini using a server-only key. Structured JSON is checked against the app's class schema. Invalid sessions are skipped with warnings; exact duplicates are removed. The original image stays available in the review screen. Review all days, times, subjects, and rooms: AI can still miss or misread tiny, blurry, rotated, or unusual timetables. No system can guarantee correct results for every image.
-
-The old Tesseract engine and coordinate/color-based timetable parsers were removed. Their OCR-only tests were replaced with API boundary tests and image preparation checks. The provided screenshot is retained as a preparation fixture; its expected schedule remains in `tests/fixtures/sample-expected.json` for live comparison once a real key is configured.
-
-## Checks
-
-Node 22.6+ is required for tests.
-
-```sh
-npm test
-npm run lint
-npm run format:check
 npm run build
 npm start
 ```
 
-Automated API tests stub only the external Gemini HTTP response; they exercise the real upload handler, validation, provider error handling, deduplication and key handling. They do not prove live model recognition accuracy. No live Gemini request can be verified until a valid key is supplied.
+For a public deployment, configure host-level authentication or rate limits to control API quota usage. Same-origin checks are not authentication.
 
-## Privacy and deployment
+## How it works and privacy
 
-Uploaded images pass through this app's server to Google Gemini. The app does not persist uploaded images on the server or log API keys. Google's free-tier terms may allow submissions to be used for product improvement. Classes and style choices are saved in localStorage in this browser across sessions (with sessionStorage fallback if persistent storage is blocked); the original preview is held in memory. Existing session saves migrate automatically. Start over clears the saved schedule and resets styles. Deleted classes can be restored with Undo while staying on the review screen. Overlapping classes are flagged during review and rendered side by side. The API route limits upload size, enforces same-origin browser uploads, and times out provider calls. For public deployment, configure host-level rate limits or authentication to control usage of your project's API quota; same-origin checking is not authentication. Use a Node server, not a static export.
+The browser validates and prepares the uploaded image as JPEG (up to 4096 pixels per side and 6 million pixels). It sends the image to `/api/extract`; the server calls Gemini, validates returned classes and removes exact duplicates. Invalid sessions produce warnings. Review the results against the original image.
 
-## Code layout
+PNG, JPEG, WebP, AVIF, GIF and BMP uploads up to 20 MB are accepted when the browser can decode them. Animated images use one frame. Convert HEIC or PDF to an image first.
 
-- `app/api/extract/route.ts`: image extraction endpoint.
-- `lib/extraction/server.ts`: Gemini request, response validation, safe errors.
-- `lib/extraction/client.ts`: image preparation, upload and cancellation.
-- `lib/extraction/upload.ts`: file type and size validation.
-- `components/`: upload, review, styling and export UI.
-- `lib/schema.ts`, `storage.ts`, `render.ts`: data validation, browser session and wallpaper rendering.
+The app does not persist uploaded images on the server or log API keys. Images are sent to Google; consult its current [API terms](https://ai.google.dev/gemini-api/terms) for processing and data use. Classes and style choices are stored in this browser’s localStorage, with sessionStorage fallback. The original image stays in memory. Start over clears the saved schedule and resets styles.
 
-## Interface checks
+## Troubleshooting
 
-The header toggles website light/dark mode independently of the exported wallpaper theme. The site follows the device theme until a preference is saved. Phone previews share a live local clock and device frame; overlays are not baked into downloaded wallpapers.
+| Problem | What to check |
+| --- | --- |
+| Image reading unavailable | Check `.env.local`, key permissions and model access, then restart. Hosted users can retry later or enter classes manually. |
+| Invalid key or unavailable model | Verify the key’s project, exact model ID and access in AI Studio. Never share the key when requesting help. |
+| Quota or billing limit | Check usage and billing in AI Studio. Wait for the quota reset or use manual entry. |
+| Incorrect extraction | Upload a sharper image including all timetable boundaries and time labels; edit the results. |
+| Shortened labels | Choose Short or Initials, reduce text size, or open Full schedule details. |
+| Lost original image after refresh | The image is kept in memory; upload it again. Saved classes and styles can still be restored. |
 
-With the site running at http://127.0.0.1:3000, use `npm run test:ui` to test mobile layouts, theme persistence, editing and PNG downloads. Run `npx playwright install chromium --only-shell` once to install the test browser.
-# TimeTable
+## Development and checks
 
-## Image scanning interface
+```sh
+npm run lint
+npm test
+npm run build
+```
 
-The scanner shows the selected image as a softly animated particle field with an indeterminate activity indicator and actual preparation, reading, and checking states. Its preview is separate from the committed schedule image, so cancelling or failing a replacement preserves the previous schedule. The studio uses a shared neutral/blue palette, system typography, rounded controls and light/dark themes. Reduced Motion disables scan sweeps and particle movement; particle rendering pauses in hidden tabs and cleans up on exit.
+For browser checks, run the development server at `http://127.0.0.1:3000`, then:
 
-## Wallpaper labels
+```sh
+npx playwright install chromium --only-shell
+npm run test:ui
+```
 
-Style and Preview share Wallpaper details controls. Defaults are full subject names, hidden course codes, visible locations, and Standard system-font text. Choose Short (Web Prog) or Initials (WP), edit suggestions per subject, adjust text size, or show course codes under More options. Original class data is preserved; these are display preferences saved in this browser. Each subject uses the same selected font size. Whole subject words stay together; exceptionally crowded labels show an ellipsis and a notice with complete schedule details.
+API tests mock Gemini responses while exercising validation, upload handling, errors and key handling. They do not prove live model accuracy or account access. A live check requires your configured key and may use quota.
+
+Key files:
+
+- `app/guide/page.tsx`: user and self-hosting guide.
+- `app/api/extract/route.ts`: extraction endpoint.
+- `lib/extraction/server.ts`: Gemini requests and validated results.
+- `lib/extraction/client.ts`: image preparation and uploads.
+- `components/`: upload, review, customization and preview UI.
+- `lib/schema.ts`, `lib/storage.ts`, `lib/render.ts`: validation, saved schedules and wallpaper rendering.

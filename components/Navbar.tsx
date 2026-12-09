@@ -1,6 +1,7 @@
 "use client";
-import { CalendarDays, RotateCcw, Sun, Moon } from "lucide-react";
+import { CalendarDays, RotateCcw, Sun, Moon, Info } from "lucide-react";
 import { useWebsiteTheme } from "./WebsiteTheme";
+import Link from "next/link";
 export function Navbar({
   onReset,
   hasData,
@@ -19,6 +20,14 @@ export function Navbar({
           Timetable<span className="brand-secondary">Wallpaper studio</span>
         </a>
         <div className="header-actions">
+          <Link
+            href="/guide"
+            className="icon-button"
+            aria-label="Guide"
+            title="Guide"
+          >
+            <Info size={20} />
+          </Link>
           {hasData && (
             <button
               className="icon-button reset-button"
