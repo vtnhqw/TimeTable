@@ -31,7 +31,7 @@ test("guide preserves studio and fits narrow screens in both themes", async ({
       ),
     ).toBe(true);
   }
-  await guide.getByRole("link", { name: /Run with my own API key/ }).click();
+  await guide.getByRole("link", { name: /Set up your own copy/ }).click();
   await expect(guide).toHaveURL(/#setup$/);
   await guide.getByRole("button", { name: "Windows", exact: true }).click();
   await expect(guide.locator("pre").filter({ hasText: "Copy-Item" })).toBeVisible();

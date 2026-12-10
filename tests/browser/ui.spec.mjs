@@ -186,6 +186,7 @@ test("conflicts are flagged and both overlapping classes are visible in the wall
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Upload image", exact: true })).toBeVisible();
   await page.evaluate(() => {
     localStorage.setItem(
       "timetable_classes_v1",
@@ -228,7 +229,7 @@ test("conflicts are flagged and both overlapping classes are visible in the wall
     );
   });
   expect(pixels).toEqual([
-    [255, 0, 0],
+    [229, 0, 0], // Red is darkened to meet the white-label contrast requirement.
     [0, 0, 255],
   ]);
   await page.getByRole("button", { name: "Back", exact: true }).click();
@@ -265,6 +266,7 @@ test("compact wallpaper labels expose complete class details", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Upload image", exact: true })).toBeVisible();
   await page.evaluate(() =>
     localStorage.setItem(
       "timetable_classes_v1",
@@ -293,6 +295,7 @@ test("compact wallpaper labels expose complete class details", async ({
     .getByRole("button", { name: "Back to review", exact: true })
     .click();
   await page.getByRole("button", { name: "Customize wallpaper" }).click();
+  await page.locator(".schedule-details summary").click();
   await expect(page.getByText(/shortened in this wallpaper/)).toBeVisible();
   await expect(
     page
@@ -305,5 +308,6 @@ test("compact wallpaper labels expose complete class details", async ({
       .getByText("BM-1-003/004", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Preview Wallpaper" }).click();
+  await page.locator(".schedule-details summary").click();
   await expect(page.getByText(/shortened in this wallpaper/)).toBeVisible();
 });

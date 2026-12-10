@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Camera,
   Flashlight,
@@ -22,6 +22,19 @@ export function PhonePreview({
   legacy?: boolean;
   device?: string;
 }) {
+  const frame = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    // Keep the original 280px frame proportions at every responsive width.
+    const resize = () => {
+      element.style.setProperty("--phone-unit", `${element.offsetWidth / 280}px`);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     const update = () => setNow(new Date());
@@ -45,6 +58,7 @@ export function PhonePreview({
     }) ?? "Your weekly schedule";
   return (
     <div
+      ref={frame}
       className={`phone-device ${apple ? "phone-apple" : ""} ${legacy ? "phone-legacy" : ""}`}
     >
       <span className="phone-side phone-silent" />

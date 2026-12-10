@@ -28,6 +28,7 @@ const subjects = [
 ];
 async function enterPreview(page) {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Upload image", exact: true })).toBeVisible();
   await page.evaluate(
     (classes) =>
       localStorage.setItem("timetable_classes_v1", JSON.stringify(classes)),
@@ -142,6 +143,7 @@ test("subjects differing only by course code remain identifiable when customizin
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Upload image", exact: true })).toBeVisible();
   await page.evaluate(() =>
     localStorage.setItem(
       "timetable_classes_v1",

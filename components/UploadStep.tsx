@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -74,7 +73,7 @@ export function UploadStep({
   }, [onImageSelected, previewOpen]);
   return (
     <div className="upload-layout">
-      <Card className="upload-content">
+      <section className="upload-content">
         {onKeepEditing ? (
           <>
             <div className="upload-return">
@@ -158,7 +157,7 @@ export function UploadStep({
             onClick={onSkipToManual}
           >
             <PenLine size={17} />
-            {onKeepEditing ? "Start a blank schedule" : "Add manually"}
+            {onKeepEditing ? "Start a blank schedule" : "Add classes manually"}
           </Button>
           {!onKeepEditing && (
             <Button
@@ -171,8 +170,15 @@ export function UploadStep({
             </Button>
           )}
         </div>
-        <p className="privacy-note"><LockKeyhole size={16} aria-hidden="true" /><span>Your image is sent to Google Gemini to identify your classes. You can review and edit the results.<br /><Link href="/guide#setup">Use your own API key →</Link></span></p>
-      </Card>
+        <aside className="privacy-note" aria-label="About image processing">
+          <LockKeyhole size={18} aria-hidden="true" />
+          <div>
+            <strong>Image processing with Gemini</strong>
+            <p>Your image is sent to Google Gemini to identify your classes. You can review and edit the results.</p>
+            <Link href="/guide#setup">Set up your own copy <ArrowUpRight size={14} aria-hidden="true" /></Link>
+          </div>
+        </aside>
+      </section>
       <aside className="showcase" aria-label="iPhone lock screen preview">
         <div className="showcase-heading showcase-preview-heading">
           <h2>{onKeepEditing ? "Your wallpaper" : "Sample wallpaper"}</h2>
