@@ -1,17 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-test("existing schedule survives cancelled replacement and save status stays compact", async ({
+test("existing schedule survives cancelled replacement without redundant save notices", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try a sample", exact: true }).click();
   await expect(
-    page.getByText("Saved in this browser", { exact: true }),
-  ).toBeVisible();
+    page.locator(".save-status"),
+  ).toHaveCount(0);
   await page.reload();
   await expect(
-    page.getByText("Saved in this browser", { exact: true }),
-  ).toBeVisible();
+    page.locator(".save-status"),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Try a sample", exact: true }),
@@ -35,7 +35,7 @@ test("manual entry uses the filtered day without a warning", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Add manually", exact: true }).click();
+  await page.getByRole("button", { name: "Add classes manually", exact: true }).click();
   await expect(page.getByText("Review these details")).toHaveCount(0);
   await page.getByRole("button", { name: /Tue/ }).click();
   await page.getByRole("button", { name: "Add a class on Tuesday" }).click();
@@ -137,8 +137,8 @@ for (const mode of ["temporary", "unsaved"]) {
     await page.evaluate(() => window.restoreStorage());
     await page.getByRole("button", { name: "Retry saving" }).click();
     await expect(
-      page.getByText("Saved in this browser", { exact: true }),
-    ).toBeVisible();
+      page.locator(".save-status"),
+    ).toHaveCount(0);
     await page.reload();
     await expect(
       page.getByRole("button", { name: "Edit Calculus II", exact: true }),
@@ -180,8 +180,8 @@ test("restoring saved data does not require writable storage", async ({
   });
   await page.reload();
   await expect(
-    page.getByText("Saved in this browser", { exact: true }),
-  ).toBeVisible();
+    page.locator(".save-status"),
+  ).toHaveCount(0);
   await page
     .getByRole("button", { name: "Delete Calculus II", exact: true })
     .click();

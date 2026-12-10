@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 import { useEffect, useState } from "react";
 import { Check, Image as ImageIcon, ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import styles from "./Scan.module.css";
 
 interface ExtractingStepProps {
@@ -20,6 +20,13 @@ export function ExtractingStep({
   onCancel,
 }: ExtractingStepProps) {
   const [source, setSource] = useState<string>();
+  const [takingLonger, setTakingLonger] = useState(false);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    setTakingLonger(false);
+    const timer = setTimeout(() => setTakingLonger(true), 15000);
+    return () => clearTimeout(timer);
+  }, [file]);
   useEffect(() => {
     if (!file) return;
     const url = URL.createObjectURL(file);
@@ -34,7 +41,7 @@ export function ExtractingStep({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: reducedMotion ? 0 : 0.25 }}
       className={styles.panel}
       aria-labelledby="scan-title"
     >
@@ -92,6 +99,7 @@ export function ExtractingStep({
             </li>
           ))}
         </ol>
+        {takingLonger && <p role="status">Still reading your image. You can wait, or cancel and try a clearer image or enter classes manually.</p>}
         <Button
           variant="outline"
           type="button"

@@ -15,7 +15,7 @@ for (const width of [320, 1440]) {
       .locator("canvas")
       .evaluate((canvas) => canvas.toDataURL());
     const trigger = page.getByRole("button", {
-      name: "View full screen",
+      name: "Full-size preview & zoom",
       exact: true,
     });
     await trigger.click();
@@ -84,9 +84,10 @@ for (const width of [320, 1440]) {
     expect((await readFile(await file.path())).toString("base64")).toBe(
       original.split(",")[1],
     );
-    await page
-      .getByRole("button", { name: "Switch wallpaper theme", exact: true })
-      .click();
+    await page.getByText("Adjust wallpaper", { exact: true }).click();
+    const themes = page.getByRole("group", { name: "Wallpaper theme", exact: true });
+    const dark = themes.getByRole("radio", { name: "Dark", exact: true });
+    await themes.getByRole("radio", { name: await dark.isChecked() ? "Light" : "Dark", exact: true }).check();
     await trigger.click();
     await expect
       .poll(() =>

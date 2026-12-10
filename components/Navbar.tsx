@@ -1,5 +1,6 @@
 "use client";
-import { CalendarDays, RotateCcw, Sun, Moon, Info } from "lucide-react";
+import { RotateCcw, Sun, Moon, Info } from "lucide-react";
+import Image from "next/image";
 import { useWebsiteTheme } from "./WebsiteTheme";
 import Link from "next/link";
 export function Navbar({
@@ -14,9 +15,7 @@ export function Navbar({
     <header className="site-header">
       <div className="header-inner">
         <a href="/" className="brand" aria-label="Timetable home">
-          <span className="brand-mark">
-            <CalendarDays size={21} />
-          </span>
+          <Image className="brand-mark" src="/icon.svg" width={36} height={36} alt="" unoptimized />
           Timetable<span className="brand-secondary">Wallpaper studio</span>
         </a>
         <div className="header-actions">

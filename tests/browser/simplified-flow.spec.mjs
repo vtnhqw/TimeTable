@@ -6,19 +6,12 @@ test("existing schedules have clear replacement actions and a focused download p
   await page.goto("/");
   await page.getByRole("button", { name: "Try a sample", exact: true }).click();
   await page.reload();
-  await expect(
-    page.getByText("Saved in this browser", { exact: true }),
-  ).toBeVisible();
-  const statusBefore = await page.locator(".save-status").boundingBox();
+  await expect(page.getByRole("button", { name: "Delete Calculus II", exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: "Delete Calculus II", exact: true })
     .click();
-  await expect(
-    page.getByText("Saved in this browser", { exact: true }),
-  ).toBeVisible();
-  expect(await page.locator(".save-status").boundingBox()).toEqual(
-    statusBefore,
-  );
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Delete Calculus II", exact: true })).toHaveCount(0);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: /Upload/ })
@@ -46,7 +39,7 @@ test("existing schedules have clear replacement actions and a focused download p
   await page.getByText("Adjust wallpaper", { exact: true }).click();
   await page.getByLabel("Text size", { exact: false }).selectOption("large");
   await page
-    .getByRole("button", { name: "View full screen", exact: true })
+    .getByRole("button", { name: "Full-size preview & zoom", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "100% zoom", exact: true }),

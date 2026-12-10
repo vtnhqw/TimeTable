@@ -42,7 +42,7 @@ test("invalid or unavailable saved steps recover safely", async ({ page }) => {
       page.getByRole("button", { name: "Upload image" }),
     ).toBeVisible();
   }
-  await page.getByRole("button", { name: "Add manually", exact: true }).click();
+  await page.getByRole("button", { name: "Add classes manually", exact: true }).click();
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Add Class", exact: true }),

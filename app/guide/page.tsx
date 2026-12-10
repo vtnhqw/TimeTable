@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Star } from "lucide-react";
 import { GuideCode } from "@/components/GuideCode";
 import { GuidePlatform } from "@/components/GuidePlatform";
+import { GuideSetup } from "@/components/GuideSetup";
 export const metadata: Metadata = {
   title: "Guide · Timetable Wallpaper",
   description:
@@ -36,7 +37,7 @@ export default function GuidePage() {
           <span>Upload, review and download. No setup needed.</span>
         </a>
         <a href="#setup">
-          <strong>Run with my own API key →</strong>
+          <strong>Set up your own copy →</strong>
           <span>Set up your own copy in three steps.</span>
         </a>
       </nav>
@@ -71,8 +72,7 @@ export default function GuidePage() {
           is a separate choice under customization or Adjust wallpaper.
         </p>
       </section>
-      <section id="setup">
-        <h2>Run your own copy</h2>
+      <GuideSetup>
         <p className="guide-checklist">
           1. Download project → 2. Add Gemini key → 3. Start app
         </p>
@@ -145,7 +145,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite`}</GuideCode>
           terminal running; Ctrl+C stops it. You can leave the key empty to try
           manual entry. Restart after changing your key.
         </p>
-      </section>
+      </GuideSetup>
       <details className="guide-advanced">
         <summary>Deploying your copy</summary>
         <p>

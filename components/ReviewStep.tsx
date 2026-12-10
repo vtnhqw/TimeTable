@@ -195,6 +195,10 @@ export function ReviewStep({
             >
               Choose another image
             </Button>
+            <Button variant="outline" className="button secondary" onClick={() => {
+              setEditingEntry(null);
+              setIsModalOpen(true);
+            }}>Add classes manually</Button>
           </div>
         </div>
       )}
@@ -206,13 +210,13 @@ export function ReviewStep({
       )}
       {/* Warnings Banner if any */}
       {warnings.length > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 text-xs space-y-1">
+        <div className="review-warning" role="status">
           <div className="flex items-center gap-2 font-semibold">
-            <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             <span>Review these details</span>
           </div>
           {Array.from(new Set(warnings)).map((w, i) => (
-            <p key={i} className="text-stone-600 text-xs pl-6">
+            <p key={i} className="pl-6">
               {w}
             </p>
           ))}

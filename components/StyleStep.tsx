@@ -24,6 +24,7 @@ import { MobilePreviewSheet } from "./MobilePreviewSheet";
 import { PhonePreview } from "./PhonePreview";
 import { THEMES } from "@/lib/themes";
 import { getSubjectColor } from "@/lib/colors";
+import { resolveDevice } from "@/lib/devices";
 
 // Display warm-to-cool hues without changing the default subject assignments.
 const SWATCH_ORDER = [6, 8, 2, 10, 1, 7, 5, 0, 11, 3, 9, 4] as const;
@@ -311,7 +312,7 @@ export function StyleStep({
           document.body,
         )}
       {previewOpen && (
-        <MobilePreviewSheet onClose={() => setPreviewOpen(false)}>
+        <MobilePreviewSheet aspectRatio={resolveDevice(settings).width / resolveDevice(settings).height} onClose={() => setPreviewOpen(false)}>
           <div className="preview-panel">
             <PhonePreview
               device={settings.device}
